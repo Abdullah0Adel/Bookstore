@@ -1,0 +1,174 @@
+        .book-card {
+        margin-top: 30px;
+          transition: all 0.3s ease;
+          background: #ffffff;
+        }
+        
+        .book-card:hover {
+          transform: translateY(5px);
+          box-shadow: 0 20px 40px rgba(0,0,0,0.1) !important;
+        }
+        
+        .book-main-image {
+          transition: transform 0.3s ease;
+        }
+        
+        .book-main-image:hover {
+          transform: scale(1.05);
+        }
+        
+        .thumbnail-image {
+          transition: all 0.3s ease;
+          border: 2px solid transparent;
+        }
+        
+        .thumbnail-image:hover {
+          transform: scale(1.1);
+          border-color: #007bff !important;
+        }
+        
+        .swiper-btn {
+          opacity: 0;
+          transition: all 0.3s ease;
+          border-radius: 50%;
+          width: 40px;
+          height: 40px;
+        }
+        
+        .book-image-container:hover .swiper-btn {
+          opacity: 1;
+        }
+        
+        .swiper-btn:hover {
+          background-color: #007bff !important;
+          color: white !important;
+          transform: scale(1.1);
+        }
+        
+        .review-card {
+          transition: all 0.3s ease;
+        }
+        
+        .review-card:hover {
+          transform: translateX(5px);
+        }
+        
+        .recommended-card {
+          transition: all 0.3s ease;
+        }
+        
+        .recommended-card:hover {
+          transform: translateY(-5px);
+          box-shadow: 0 15px 30px rgba(0,0,0,0.1) !important;
+        }
+        
+        .animate-on-scroll {
+          opacity: 1;
+          transform: translateY(30px);
+          transition: all 0.6s ease;
+        }
+        
+        .animate-on-scroll.animated {
+          opacity: 1;
+          transform: translateY(0);
+        }
+        
+        .tab-content-section {
+          min-height: 400px;
+        }
+        
+        .cursor-pointer {
+          cursor: pointer;
+        }
+        
+        .nav-tabs .nav-link {
+          border: none;
+          color: #6c757d;
+          font-weight: 500;
+          padding: 1rem 1.5rem;
+          margin-right: 1rem;
+          background: transparent;
+          transition: all 0.3s ease;
+        }
+        
+        .nav-tabs .nav-link:hover {
+          color: #007bff;
+          background: rgba(0,123,255,0.1);
+          border-radius: 8px;
+        }
+        
+        .nav-tabs .nav-link.active {
+          color: #007bff;
+          background: white;
+          border-radius: 8px;
+          box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .bestseller-badge {
+          background: linear-gradient(45deg, #ff6b35, #ffd23f);
+          color: white;
+          border-radius: 20px;
+          padding: 5px 15px;
+          font-size: 12px;
+          font-weight: bold;
+          text-transform: uppercase;
+        }
+        
+        .social-icons button {
+          width: 40px;
+          height: 40px;
+          border-radius: 50%;
+          border: 1px solid #dee2e6;
+          background: white;
+          color: #6c757d;
+          transition: all 0.3s ease;
+        }
+        
+        .social-icons button:hover {
+          background: #007bff;
+          color: white;
+          transform: translateY(-2px);
+        }
+        
+        .quantity-btn {
+          background: transparent;
+          border: none;
+          width: 35px;
+          height: 35px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          font-size: 18px;
+          color: #6c757d;
+          transition: all 0.3s ease;
+        }
+        
+        .quantity-btn:hover {
+          background: #f8f9fa;
+          color: #007bff;
+        }
+        
+        .add-to-cart-btn {
+          background-color: #e91e63;
+          border-color: #e91e63;
+          border-radius: 25px;
+          padding: 12px 30px;
+          font-weight: 500;
+          transition: all 0.3s ease;
+        }
+        
+        .add-to-cart-btn:hover {
+          background-color: #c2185b;
+          border-color: #c2185b;
+          transform: translateY(-2px);
+          box-shadow: 0 5px 15px rgba(233,30,99,0.3);
+        }
+        
+        .free-shipping {
+          background: #28a745;
+          color: white;
+          padding: 8px 16px;
+          border-radius: 20px;
+          font-size: 14px;
+          font-weight: 500;
+        }

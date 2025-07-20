@@ -1,0 +1,227 @@
+/* Cart.module.css */
+.cartContainer{
+  margin-top: 80px;
+}
+.bookImage {
+  width: 80px;
+  height: 120px;
+  object-fit: cover;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  flex-shrink: 0;
+}
+
+/* Custom button hover effects */
+.quantityButton {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  transition: all 0.2s ease;
+}
+
+.quantityButton:hover {
+  transform: scale(1.1);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+/* Custom card styling */
+.cartCard {
+  border: none;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+/* Header styling */
+.cartHeader {
+  background-color: #f8f9fa;
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: #6c757d;
+}
+
+/* Item row hover effect */
+.cartItem {
+  transition: background-color 0.2s ease;
+}
+
+.cartItem:hover {
+  background-color: #f8f9fa;
+}
+
+/* Price styling */
+.price {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #333;
+}
+
+.totalPrice {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #dc3545;
+}
+
+/* Badge styling */
+.shippingBadge {
+  background-color: #28a745 !important;
+  font-size: 0.75rem;
+  padding: 0.25rem 0.5rem;
+  border-radius: 4px;
+}
+
+/* Remove button styling */
+.removeButton {
+  border: none;
+  background: none;
+  color: #dc3545;
+  font-size: 1.2rem;
+  transition: transform 0.2s ease;
+}
+
+.removeButton:hover {
+  transform: scale(1.2);
+  color: #c82333;
+}
+
+/* Payment summary section */
+.paymentSummary {
+  background-color: #f8f9fa;
+  border-radius: 8px;
+  padding: 1.5rem;
+}
+
+/* Promo code input styling */
+.promoInput {
+  border-radius: 8px;
+  border: 1px solid #ced4da;
+  padding: 0.75rem;
+}
+
+.promoInput:focus {
+  border-color: #80bdff;
+  box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+}
+
+/* Button styling */
+.checkoutButton {
+  background-color: #dc3545;
+  border: none;
+  border-radius: 8px;
+  padding: 0.75rem 1.5rem;
+  font-weight: 600;
+  transition: background-color 0.2s ease;
+}
+
+.checkoutButton:hover {
+  background-color: #c82333;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 8px rgba(220, 53, 69, 0.3);
+}
+
+.keepShoppingButton {
+  border: 2px solid #6c757d;
+  border-radius: 8px;
+  padding: 0.75rem 1.5rem;
+  font-weight: 600;
+  transition: all 0.2s ease;
+}
+
+.keepShoppingButton:hover {
+  background-color: #6c757d;
+  color: white;
+  transform: translateY(-1px);
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .bookImage {
+    width: 60px;
+    height: 90px;
+  }
+  
+  .cartHeader {
+    font-size: 0.8rem;
+  }
+  
+  .price,
+  .totalPrice {
+    font-size: 1rem;
+  }
+  
+  .paymentSummary {
+    padding: 1rem;
+  }
+}
+
+@media (max-width: 576px) {
+  .cartHeader {
+    display: none;
+  }
+  
+  .cartItem {
+    flex-direction: column;
+    align-items: flex-start !important;
+    gap: 1rem;
+  }
+  
+  .bookImage {
+    width: 50px;
+    height: 75px;
+  }
+}
+
+/* Animation for item removal */
+.cartItem.removing {
+  animation: fadeOut 0.3s ease-out forwards;
+}
+
+@keyframes fadeOut {
+  0% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(-100%);
+  }
+}
+
+/* Loading state */
+.loading {
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+/* Custom scrollbar for mobile */
+@media (max-width: 768px) {
+  .container-fluid {
+    overflow-x: auto;
+  }
+  
+  .container-fluid::-webkit-scrollbar {
+    height: 4px;
+  }
+  
+  .container-fluid::-webkit-scrollbar-track {
+    background: #f1f1f1;
+  }
+  
+  .container-fluid::-webkit-scrollbar-thumb {
+    background: #888;
+    border-radius: 4px;
+  }
+  
+  .container-fluid::-webkit-scrollbar-thumb:hover {
+    background: #555;
+  }
+  .header{
+    display: none;
+  }
+}
+@media (max-width: 500px){
+
+}
