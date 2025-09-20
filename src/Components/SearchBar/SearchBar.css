@@ -1,0 +1,13 @@
+.search-container{
+  max-width: 300px;
+  width: 100%;
+  margin-left: 2rem;
+  transition: all 0.3s ease;
+
+}
+@media (max-width: 768px) {
+  .search-container {
+    width: 100%;
+    margin-top: 1rem;
+  }
+}

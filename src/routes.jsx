@@ -11,6 +11,8 @@ import Register from "./Pages/Register/Register";
 import Cart from "./Pages/Cart/Cart";
 import Checkout from "./Pages/Checkout/Checkout";
 import OrderHistory from "./Pages/OrderHistory/OrderHistory";
+import Wishlist from "./Pages/Wishlist/Wishlist";
+import CategoryBooks from "./Pages/CategoryBooks/CategoryBooks";
 
 
 const router = createBrowserRouter([
@@ -26,8 +28,9 @@ const router = createBrowserRouter([
       { path: "/profile", element: <Profile /> },
       { path: "/cart", element: <Cart />},
       { path: "/checkout", element: <Checkout />},
-      { path: "/orderhistory", element: <OrderHistory />}
-      
+      { path: "/orderhistory", element: <OrderHistory />},
+      { path: "/wishlist", element: <Wishlist />},
+      { path: "categorybooks/:id", element: <CategoryBooks />}
     ],
   },
 

@@ -7,7 +7,9 @@ import 'swiper/css/pagination';
 import axios from 'axios';
 import styles from './Shop.module.css'; // Import CSS Modules
 import { Icon } from '@iconify/react/dist/iconify.js';
-import { Link } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { useWishlist } from '../../Context/WishlistContext';
+import { useCart } from '../../Context/CartContext';
 
 const Shop = () => {
   const [books, setBooks] = useState([]);
@@ -19,6 +21,37 @@ const Shop = () => {
   const [sortBy, setSortBy] = useState('');
   const [animatedItems, setAnimatedItems] = useState(new Set());
   const shopRef = useRef(null);
+  const [wishlistLoading, setWishlistLoading] = useState(false)
+  const {addToWishlist, isInWishlist, removeFromWishlist} = useWishlist();
+  const {addToCart} = useCart();
+  
+  // Add these hooks for URL search integration
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  // Extract search parameter from URL on component mount
+  useEffect(() => {
+    const urlParams = new URLSearchParams(location.search);
+    const searchParam = urlParams.get('search');
+    
+    if (searchParam) {
+      setSearchTerm(searchParam);
+    }
+  }, [location.search]);
+
+  // Update URL when search term changes (optional - for better UX)
+  const updateSearchInUrl = (newSearchTerm) => {
+    const urlParams = new URLSearchParams(location.search);
+    
+    if (newSearchTerm.trim() === '') {
+      urlParams.delete('search');
+    } else {
+      urlParams.set('search', newSearchTerm);
+    }
+    
+    const newUrl = urlParams.toString() ? `${location.pathname}?${urlParams.toString()}` : location.pathname;
+    navigate(newUrl, { replace: true });
+  };
 
   // Fetch books from API
   useEffect(() => {
@@ -165,9 +198,11 @@ const Shop = () => {
     });
   };
 
-  // Handle search input
+  // Updated search handler to also update URL
   const handleSearchChange = (e) => {
-    setSearchTerm(e.target.value);
+    const newSearchTerm = e.target.value;
+    setSearchTerm(newSearchTerm);
+    updateSearchInUrl(newSearchTerm);
   };
 
   const itemsPerPage = 4;
@@ -215,6 +250,27 @@ const Shop = () => {
     return stars;
   };
 
+  // Clear search function (optional - for better UX)
+  const clearSearch = () => {
+    setSearchTerm('');
+    updateSearchInUrl('');
+  };
+
+
+      const handleAddToWishlist = async (book) => {
+    setWishlistLoading(true)
+    try {
+      if (isInWishlist(book.id)){
+        await removeFromWishlist(book.id);
+      } else {
+        await addToWishlist(book);
+      }
+    } catch (error) {
+      console.error("error", error);
+    } finally {
+      setWishlistLoading(false);
+    }
+  }
 
   return (
     <>
@@ -285,6 +341,17 @@ const Shop = () => {
                     />
                     <i className="fas fa-search position-absolute"
                       style={{ right: '20px', top: '50%', transform: 'translateY(-50%)', color: '#999' }}></i>
+                    {/* Optional: Add clear button when there's a search term */}
+                    {searchTerm && (
+                      <button
+                        type="button"
+                        className="btn btn-sm position-absolute"
+                        style={{ right: '45px', top: '50%', transform: 'translateY(-50%)', border: 'none', background: 'none' }}
+                        onClick={clearSearch}
+                      >
+                        <i className="fas fa-times text-muted"></i>
+                      </button>
+                    )}
                   </div>
                 </div>
                 <div className="col-md-6 text-md-end mt-3 mt-md-0">
@@ -302,6 +369,21 @@ const Shop = () => {
                   </select>
                 </div>
               </div>
+
+              {/* Show search results info if searching */}
+              {searchTerm && (
+                <div className="mb-3">
+                  <p className="text-muted">
+                    Showing results for: <strong>"{searchTerm}"</strong>
+                    <button 
+                      className="btn btn-sm btn-outline-secondary ms-2"
+                      onClick={clearSearch}
+                    >
+                      Clear search
+                    </button>
+                  </p>
+                </div>
+              )}
 
               {/* Products */}
               <div ref={shopRef}>
@@ -334,16 +416,14 @@ const Shop = () => {
                             <img
                               src={`http://localhost:1337${book?.image?.url}`}
                               alt={book?.book_title || 'Book Cover'}
-                              className={styles.productImage}
+                              className={`${styles.productImage} mb-1`}
                             />
                           </div>
                           </Link>
                         </div>
                         <div className="col-md-6 col-sm-8">
                           <div className='d-flex gap-2'>
-                          {book.hasDiscount && (
-                            <div className={styles.discountBadge}>{book.discount_value}% discount</div>
-                          )}
+
                           {book.bestSelling && (
                             <div className={styles.bestSellingBadge}>Best Selling</div>
                           )}
@@ -354,7 +434,7 @@ const Shop = () => {
                           <div className="d-flex align-items-center mb-2">
                             <div className="me-3">
                               {renderStars(book.book_rating || 0)}
-                              <span className="text-muted">({book?.reviews || 0} Reviews)</span>
+                              {/* <span className="text-muted">({book?.reviews || 0} Reviews)</span> */}
                             </div>
                           </div>
                           <div className="text-muted small d-flex flex-column gap-3">
@@ -386,13 +466,24 @@ const Shop = () => {
                           <div className="h3 fw-bold text-primary mb-3">${book?.book_price.toFixed(2)}</div>
                           )}
                           <div className="d-flex flex-column gap-2">
-                            <button className={styles.btnCart}>
+                            <button
+                            onClick={() => addToCart({...book, quantity: 1})} 
+                            className={styles.btnCart}>
                               <i className="fas fa-shopping-cart me-2"></i>
                               Add To Cart
                             </button>
-                            <button className={styles.btnWishlist}>
-                              <i className="far fa-heart"></i>
-                            </button>
+                            <button
+                            onClick={() => handleAddToWishlist(book)} 
+                            className={styles.btnWishlist}>
+                            {wishlistLoading ? (
+                                  <span className="spinner-border spinner-border-sm"></span>
+                                ) :
+                              isInWishlist(book.id) ? (
+                                    <Icon icon="line-md:heart-filled" width="24" height="24" style={{ color: '#e91e63' }} />
+                                ) : (
+                                    <Icon icon="line-md:heart" width="24" height="24" />
+                                )
+                            }                            </button>
                           </div>
                         </div>
                       </div>
@@ -403,6 +494,14 @@ const Shop = () => {
                   <div className="text-center py-5">
                     <h4>No books found matching your criteria</h4>
                     <p>Try adjusting your filters or search term</p>
+                    {searchTerm && (
+                      <button 
+                        className="btn btn-primary mt-2"
+                        onClick={clearSearch}
+                      >
+                        Clear search and show all books
+                      </button>
+                    )}
                   </div>
                 )}
               </div>
@@ -450,7 +549,3 @@ const Shop = () => {
 };
 
 export default Shop;
-
-
-
-

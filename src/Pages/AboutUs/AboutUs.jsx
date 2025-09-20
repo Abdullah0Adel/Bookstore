@@ -4,7 +4,7 @@ import { Navigation, Pagination, Autoplay } from 'swiper/modules';
 import 'swiper/css';
 import 'swiper/css/navigation';
 import 'swiper/css/pagination';
-import './AboutUs.css'
+import styles from './AboutUs.module.css';
 
 const AboutUs = () => {
   const [isVisible, setIsVisible] = useState({});
@@ -75,14 +75,11 @@ const AboutUs = () => {
   ];
 
   return (
-    <div className="about-us">
-      <style jsx>{`
-      `}</style>
-
+    <div className={styles.aboutUs}>
       {/* Mission Section */}
-      <section className="mission-section">
+      <section className={styles.missionSection}>
         <div className="container">
-          <h2 className="text-center mission-title">Our Mission</h2>
+          <h2 className={`text-center ${styles.missionTitle}`}>Our Mission</h2>
           
           {/* Mobile Swiper */}
           <div className="d-md-none">
@@ -93,14 +90,14 @@ const AboutUs = () => {
               navigation
               pagination={{ clickable: true }}
               autoplay={{ delay: 3000 }}
-              className="swiper-container"
+              className={styles.swiperContainer}
             >
               {missionCards.map((card, index) => (
                 <SwiperSlide key={index}>
-                  <div className="mission-card">
-                    <h3 className="card-title">{card.title}</h3>
-                    <p className="card-description">{card.description}</p>
-                    <a href="#" className="card-link">{card.link}</a>
+                  <div className={styles.missionCard}>
+                    <h3 className={styles.cardTitle}>{card.title}</h3>
+                    <p className={styles.cardDescription}>{card.description}</p>
+                    <a href="#" className={styles.cardLink}>{card.link}</a>
                   </div>
                 </SwiperSlide>
               ))}
@@ -113,15 +110,15 @@ const AboutUs = () => {
               <div key={index} className="col-md-4">
                 <div
                   ref={el => cardRefs.current[index] = el}
-                  className={`mission-card ${isVisible[`card-${index}`] ? 'visible' : ''}`}
+                  className={`${styles.missionCard} ${isVisible[`card-${index}`] ? styles.visible : ''}`}
                   style={{ 
                     transitionDelay: card.delay,
                     animationDelay: card.delay 
                   }}
                 >
-                  <h3 className="card-title">{card.title}</h3>
-                  <p className="card-description">{card.description}</p>
-                  <a href="#" className="card-link">{card.link}</a>
+                  <h3 className={styles.cardTitle}>{card.title}</h3>
+                  <p className={styles.cardDescription}>{card.description}</p>
+                  <a href="#" className={styles.cardLink}>{card.link}</a>
                 </div>
               </div>
             ))}
@@ -130,22 +127,22 @@ const AboutUs = () => {
       </section>
 
       {/* Contact Section */}
-      <section className="contact-section" ref={contactRef}>
+      <section className={styles.contactSection} ref={contactRef}>
         <div className="container">
           <div className="row">
             <div className="col-lg-6">
-              <div className={`contact-content ${isVisible.contact ? 'visible' : ''}`}>
-                <h2 className="contact-title">Have a Questions?</h2>
-                <h3 className="contact-subtitle">Get in Touch</h3>
-                <p className="contact-description">
+              <div className={`${styles.contactContent} ${isVisible.contact ? styles.visible : ''}`}>
+                <h2 className={styles.contactTitle}>Have a Questions?</h2>
+                <h3 className={styles.contactSubtitle}>Get in Touch</h3>
+                <p className={styles.contactDescription}>
                   Lorem ipsum dolor sit amet, consectetur adipiscing elit. Mauris et
                   ultrices est. Aliquam in justo varius, sagittis neque et, rhoncus nisl.
                 </p>
                 
-                <div className="contact-info">
+                <div className={styles.contactInfo}>
                   {contactInfo.map((info, index) => (
-                    <div key={index} className="contact-item">
-                      <div className="contact-icon">{info.icon}</div>
+                    <div key={index} className={styles.contactItem}>
+                      <div className={styles.contactIcon}>{info.icon}</div>
                       <span>{info.text}</span>
                     </div>
                   ))}
@@ -154,36 +151,36 @@ const AboutUs = () => {
             </div>
             
             <div className="col-lg-6">
-              <div className={`contact-form ${isVisible.contact ? 'visible' : ''}`}>
+              <div className={`${styles.contactForm} ${isVisible.contact ? styles.visible : ''}`}>
                 <div>
                   <div className="row">
                     <div className="col-md-6">
-                      <div className="form-group">
+                      <div className={styles.formGroup}>
                         <input
                           type="text"
-                          className="form-control"
+                          className={`form-control ${styles.formControl}`}
                           placeholder="Name"
                         />
                       </div>
                     </div>
                     <div className="col-md-6">
-                      <div className="form-group">
+                      <div className={styles.formGroup}>
                         <input
                           type="email"
-                          className="form-control"
+                          className={`form-control ${styles.formControl}`}
                           placeholder="Email Address"
                         />
                       </div>
                     </div>
                   </div>
-                  <div className="form-group">
+                  <div className={styles.formGroup}>
                     <textarea
-                      className="form-control"
+                      className={`form-control ${styles.formControl}`}
                       rows="6"
                       placeholder="Your Message"
                     ></textarea>
                   </div>
-                  <button type="button" className="submit-btn">
+                  <button type="button" className={styles.submitBtn}>
                     Send Message
                   </button>
                 </div>

@@ -1,10 +1,18 @@
 import React, { useState, useEffect } from 'react';
 import './SingleBook.css';
 import axios from 'axios';
-import { useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import { useCart } from '../../Context/CartContext';
 import toast from 'react-hot-toast';
 import API_LINK from '../../API/API';
+import { useWishlist } from '../../Context/WishlistContext';
+import { Icon } from '@iconify/react/dist/iconify.js';
+import { m } from 'framer-motion';
+import { Swiper, SwiperSlide } from "swiper/react";
+import { Navigation } from "swiper/modules";
+import "swiper/css";
+import "swiper/css/navigation";
+import { useReviews } from '../../Context/ReviewContext';
 
 // Star rating component
 const StarRating = ({ rating, reviews, showText = true }) => {
@@ -25,6 +33,157 @@ const StarRating = ({ rating, reviews, showText = true }) => {
       </div>
       {showText && reviews && <span className="text-primary ms-2">({reviews} Reviews)</span>}
       <span className="ms-2 text-muted">{rating}</span>
+    </div>
+  );
+};
+
+// Interactive Star Rating Component for Review Form
+const InteractiveStarRating = ({ rating, onRatingChange }) => {
+  const [hoveredRating, setHoveredRating] = useState(0);
+
+  return (
+    <div className="d-flex gap-1">
+      {[1, 2, 3, 4, 5].map((star) => (
+        <button
+          key={star}
+          type="button"
+          className="btn p-0 border-0 bg-transparent"
+          style={{ fontSize: '24px' }}
+          onMouseEnter={() => setHoveredRating(star)}
+          onMouseLeave={() => setHoveredRating(0)}
+          onClick={() => onRatingChange(star)}
+        >
+          <span 
+            className={
+              star <= (hoveredRating || rating) 
+                ? 'text-warning' 
+                : 'text-muted'
+            }
+          >
+            ★
+          </span>
+        </button>
+      ))}
+    </div>
+  );
+};
+
+// Review Form Component
+const ReviewForm = ({ bookId, onReviewAdded }) => {
+  const [rating, setRating] = useState(0);
+  const [comment, setComment] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const { addReview } = useReviews();
+
+  // Get user data from localStorage (assuming you store user info there)
+  const getUserData = () => {
+    try {
+      const userData = localStorage.getItem('user');
+      const token = localStorage.getItem('token') || localStorage.getItem('authToken');
+      return userData ? { user: JSON.parse(userData), token } : { user: null, token: null };
+    } catch (error) {
+      console.error('Error getting user data:', error);
+      return { user: null, token: null };
+    }
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    
+    if (rating === 0) {
+      toast.error('Please select a rating');
+      return;
+    }
+
+    if (!comment.trim()) {
+      toast.error('Please write a comment');
+      return;
+    }
+
+    const { user, token } = getUserData();
+    
+    if (!user || !token) {
+      toast.error('Please login to add a review');
+      return;
+    }
+
+    try {
+      setSubmitting(true);
+      await addReview(bookId, user.id, rating, comment.trim(), token);
+      toast.success('Review added successfully!');
+      setRating(0);
+      setComment('');
+      if (onReviewAdded) onReviewAdded();
+    } catch (error) {
+      toast.error('Failed to add review. Please try again.');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const { user } = getUserData();
+
+  if (!user) {
+    return (
+      <div className="alert alert-info">
+        <p className="mb-0">Please <strong>login</strong> to write a review.</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="card border-0 shadow-sm mb-4">
+      <div className="card-header bg-light">
+        <h5 className="mb-0">Write a Review</h5>
+      </div>
+      <div className="card-body">
+        <form onSubmit={handleSubmit}>
+          <div className="mb-3">
+            <label className="form-label fw-bold">Your Rating</label>
+            <div className="d-flex align-items-center gap-2">
+              <InteractiveStarRating 
+                rating={rating} 
+                onRatingChange={setRating} 
+              />
+              <span className="text-muted">
+                {rating > 0 ? `${rating}/5` : 'Click to rate'}
+              </span>
+            </div>
+          </div>
+
+          <div className="mb-3">
+            <label htmlFor="reviewComment" className="form-label fw-bold">
+              Your Review
+            </label>
+            <textarea
+              id="reviewComment"
+              className="form-control"
+              rows="4"
+              placeholder="Share your thoughts about this book..."
+              value={comment}
+              onChange={(e) => setComment(e.target.value)}
+              disabled={submitting}
+            />
+          </div>
+
+          <div className="d-flex justify-content-end">
+            <button
+              type="submit"
+              className="btn btn-primary"
+              disabled={submitting || rating === 0}
+            >
+              {submitting ? (
+                <>
+                  <span className="spinner-border spinner-border-sm me-2" />
+                  Submitting...
+                </>
+              ) : (
+                'Submit Review'
+              )}
+            </button>
+          </div>
+        </form>
+      </div>
     </div>
   );
 };
@@ -100,99 +259,138 @@ const BookImageSwiper = ({ images, title }) => {
 const ReviewCard = ({ review }) => (
   <div className="d-flex gap-3 mb-4 review-card">
     <div className="bg-primary rounded-circle d-flex align-items-center justify-content-center text-white" style={{ width: '40px', height: '40px', minWidth: '40px' }}>
-      {review.name.charAt(0)}
+      {review.users_permissions_user?.username?.charAt(0) || review.name?.charAt(0) || 'U'}
     </div>
     <div className="flex-grow-1">
       <div className="d-flex align-items-center gap-2 mb-1">
-        <h6 className="mb-0">{review.name}</h6>
-        {review.verified && <small className="text-success">Verified Purchase</small>}
+        <h6 className="mb-0">{review.users_permissions_user?.username || review.name || 'Anonymous'}</h6>
       </div>
       <div className="d-flex align-items-center gap-2 mb-2">
         <div className="d-flex">
           {[...Array(5)].map((_, i) => (
-            <span key={i} className={i < review.rating ? 'text-warning' : 'text-muted'}>★</span>
+            <span key={i} className={i < (review.customer_rating || review.rating) ? 'text-warning' : 'text-muted'}>★</span>
           ))}
         </div>
         <span className="fw-bold">{review.title}</span>
       </div>
-      <p className="text-muted mb-0">{review.review}</p>
+      <p className="text-muted mb-0">{review.comment || review.review}</p>
     </div>
   </div>
 );
 
 // Recommended books component
-const RecommendedBooks = ({ books }) => (
-  <div className="row">
-    {books && books.map((book) => (
-      <div key={book.id} className="col-md-6 mb-3">
-        <div className="card border-0 shadow-sm h-100 recommended-card p-3">
-          <div className="d-flex gap-3">
-            <img
-              src={book.image?.url || "/images/book-placeholder.png"}
-              alt={book.book_title || book.title}
-              className="rounded-2"
-              style={{ width: '80px', height: '100px', objectFit: 'cover' }}
-            />
-            <div className="flex-grow-1">
-              <h6 className="card-title mb-1">{book.book_title || book.title}</h6>
-              <p className="text-muted small mb-2">by {book.author}</p>
-              <div className="d-flex align-items-center gap-1 mb-2">
-                <StarRating rating={book.book_rating || book.rating} showText={false} />
-                <span className="text-muted small">({book.reviews || 0})</span>
+const RecommendedBooks = ({ categoryId, docId }) => {
+  const [books, setBooks] = useState([]);
+  const [wishlistLoading, setWishlistLoading] = useState(false);
+  const { addToCart } = useCart();
+  const { isInWishlist, addToWishlist, removeFromWishlist } = useWishlist();
+
+  useEffect(() => {
+    const fetchRecommended = async () => {
+      try {
+        const res = await axios.get(`${API_LINK}/api/books`, {
+          params: {
+            filters: {
+              category: categoryId,
+            },
+            populate: "*",
+          },
+        });
+        if (res.data.data) {
+          // Exclude the current book from recommendations
+          const filteredBooks = res.data.data.filter(book => book.documentId !== docId);
+          setBooks(filteredBooks);
+        }       
+      } catch (error) {
+        console.error("Error fetching recommended books:", error);
+      }
+    };
+
+    if (categoryId) fetchRecommended();
+  }, [categoryId]);
+
+  const handleAddToWishlist = async (book) => {
+    setWishlistLoading(true)
+    try {
+      if (isInWishlist(book.id)){
+        await removeFromWishlist(book.id);
+      } else {
+        await addToWishlist(book);
+      }
+    } catch (error) {
+      console.error("error", error);
+    } finally {
+      setWishlistLoading(false);
+    }
+  }
+
+  return (
+    <div className="my-8 ">
+      <h2 className="text-xl font-bold mb-4">Recommended Books</h2>
+      <Swiper
+        modules={[Navigation]}
+        navigation
+        spaceBetween={20}
+        breakpoints={{
+          320: { slidesPerView: 1 },
+          640: { slidesPerView: 2 },
+          943: { slidesPerView: 3 },
+          1280: { slidesPerView: 4 },
+        }}
+        className='recommended-books-section'
+      >
+        {books.map((book) => (
+          <SwiperSlide 
+          className=' h-100 d-flex justify-content-center align-items-stretch mb-4'
+          key={book.id}>
+            <div className=" d-flex flex-column justify-content-center align-items-center recommended-book p-4 bg-white shadow rounded">
+
+              <Link to={`/singlebook/${book.documentId}`}  className="w-100 m-4" style={{ aspectRatio: "3/4", overflow: "hidden" }}>
+              <img
+                src={`${API_LINK}${book.image?.url}`}
+                alt={book.book_title}
+                className="h-100 w-100 object-cover rounded"
+              />
+              </Link>
+
+              <div className='text-center recommended-book-info'>
+              <Link to={`/singlebook/${book.documentId}`} className='text-decoration-none text-dark'>
+                <h5 className="mt-2 font-semibold">{book.book_title}</h5>
+              </Link>
+              <p className="text-gray-600">{book.author}</p>
+              <p className="text-blue-600 font-bold">${book.book_price}</p>
               </div>
-              <div className="d-flex justify-content-between align-items-center">
-                <span className="h6 text-primary mb-0">${book.book_price || book.price}</span>
-                <button className="btn btn-sm" style={{ backgroundColor: '#e91e63', color: 'white', borderRadius: '20px' }}>
-                  <i className="fas fa-shopping-cart me-1"></i>
+              
+              <div className='d-flex gap-2 mt-3 w-100 justify-content-between align-items-center'>
+                <button
+                onClick={() => addToCart({...book, quantity: 1})} 
+                className='w-75 recommended-add-to-cart-btn d-flex justify-content-center align-items-center gap-2'>
+                  <Icon icon="mdi:cart" width="24" height="24" />
+                  <span>Add To Cart</span>
+                </button>
+
+                <button 
+                onClick={() => handleAddToWishlist(book)}
+                disabled={wishlistLoading}
+                className='recommended-wishlist-btn btn-outline-secondary rounded-circle d-flex justify-content-center align-items-center '>
+                  {wishlistLoading ? (
+                        <span className="spinner-border spinner-border-sm"></span>
+                      ) :
+                    isInWishlist(book.id) ? (
+                          <Icon icon="line-md:heart-filled" width="24" height="24" style={{ color: '#e91e63' }} />
+                      ) : (
+                          <Icon icon="line-md:heart" width="24" height="24" />
+                      )
+                  }
                 </button>
               </div>
             </div>
-          </div>
-        </div>
-      </div>
-    ))}
-  </div>
-);
-
-// Mock reviews data for now - this would come from API in production
-const reviewsData = [
-  {
-    id: 1,
-    name: "John Smith",
-    rating: 5,
-    title: "Excellent Book",
-    review: "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Mauris a ultrices est. Aliquam in justo velit, sagittis neque ut.",
-    date: "Verified Purchase",
-    verified: true
-  },
-  {
-    id: 2,
-    name: "Jane Doe",
-    rating: 4,
-    title: "Great Read",
-    review: "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Mauris a ultrices est. Aliquam in justo velit, sagittis neque ut.",
-    date: "Verified Purchase",
-    verified: true
-  },
-  {
-    id: 3,
-    name: "Robert Johnson",
-    rating: 5,
-    title: "Life Changing",
-    review: "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Mauris a ultrices est. Aliquam in justo velit, sagittis neque ut.",
-    date: "Verified Purchase",
-    verified: true
-  },
-  {
-    id: 4,
-    name: "Emily Williams",
-    rating: 4,
-    title: "Worth Reading",
-    review: "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Mauris a ultrices est. Aliquam in justo velit, sagittis neque ut.",
-    date: "Verified Purchase",
-    verified: true
-  }
-];
+          </SwiperSlide>
+        ))}
+      </Swiper>
+    </div>
+  );
+};
 
 // Main component
 const SingleBooks = () => {
@@ -203,8 +401,11 @@ const SingleBooks = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [recommendedBooks, setRecommendedBooks] = useState([]);
-    const { addToCart } = useCart();
-
+  const [reviewData, setReviewData] = useState([]);
+  const [wishlistLoading, setWishlistLoading] = useState(false);
+  const { addToCart } = useCart();
+  const { addToWishlist, isInWishlist, removeFromWishlist } = useWishlist();
+  const { fetchReviews, reviews } = useReviews();
 
   useEffect(() => {
     const fetchBook = async () => {
@@ -216,12 +417,19 @@ const SingleBooks = () => {
         
         const response = await axios.get(url, {
           params: {
-            populate: "*"
-          }
-        });
-        
+            populate: {
+              image: true,
+              category: true,
+              reviews: {
+                populate: ['users_permissions_user'], 
+              },
+            },
+          },
+        });        
         setSingleBook(response.data.data);
-        
+        console.log(response.data.data);
+        setReviewData(response.data.data.reviews);
+
         // Also fetch some recommended books
         try {
           const recommendedResponse = await axios.get(domain + 'api/books', {
@@ -247,6 +455,10 @@ const SingleBooks = () => {
     if (id) {
       fetchBook();
     }
+  }, [id]);
+
+  useEffect(() => {
+    if (id) fetchReviews(id);
   }, [id]);
 
   useEffect(() => {
@@ -287,54 +499,35 @@ const SingleBooks = () => {
   };
 
   //add to cart function
-const handleAddToCart = () => {
-  // if (!selectedSize || selectedSize.stock <= 0) {
-  //   toast.error("Please select an available size");
-  //   return;
-  // }
-  // const finalPrice = product.hasDiscount
-  //   ? product.product_price - (product.product_price * product.discount_value) / 100
-  //   : product.product_price;
-
-  // // Get the image ID instead of the URL path
-  // const imageId = product.image && product.image.length > 0 
-  //   ? product.image[0].id  // Use the image ID rather than the URL
-  //   : null;
-
-  const cartItems = {
-    ...singleBook,
-    quantity: quantity,
+  const handleAddToCart = () => {
+    const cartItems = {
+      ...singleBook,
+      quantity: quantity,
+    };
+    console.log(cartItems);
+    addToCart(cartItems);
   };
-  console.log(cartItems);
 
-  // Save to localStorage for local cart management
-  // let existingCart = JSON.parse(localStorage.getItem("cart")) || [];
+  const handleAddToWishlist = async () => {
+    setWishlistLoading(true)
+    try {
+      if (isInWishlist(singleBook.id)){
+        await removeFromWishlist(singleBook.id);
+      } else {
+        await addToWishlist(singleBook);
+      }
+    } catch (error) {
+      console.error("error", error);
+    } finally {
+      setWishlistLoading(false);
+    }
+  }
 
-  // const existingIndex = existingCart.findIndex(
-  //   (item) => item.product_id === cartItem.product_id && item.size === cartItem.size
-  // );
-
-  // if (existingIndex >= 0) {
-  //   // If item with same ID and size exists, increase quantity
-  //   const existingItem = existingCart[existingIndex];
-  //   const newQuantity = existingItem.quantity + cartItem.quantity;
-
-  //   existingCart[existingIndex] = {
-  //     ...existingItem,
-  //     quantity: newQuantity > cartItem.maxStock ? cartItem.maxStock : newQuantity,
-  //   };
-  // } else {
-  //   existingCart.push(cartItem);
-  // }
-
-  // localStorage.setItem("cart", JSON.stringify(existingCart));
-
-  // Call the context function to update the server-side cart
-  addToCart(cartItems);
-
-};
-
-
+  // Handle when a new review is added
+  const handleReviewAdded = () => {
+    // Refresh reviews from the context
+    fetchReviews(id);
+  };
 
   if (loading) {
     return (
@@ -375,50 +568,52 @@ const handleAddToCart = () => {
     ? calculateDiscountedPrice(bookOriginalPrice, bookData.discount_value)
     : bookOriginalPrice;
 
+  // Use reviews from context if available, otherwise fallback to reviewData
+  const displayReviews = reviews.length > 0 ? reviews : reviewData;
+
+
   return (
-    <div className="container-fluid px-4 py-5" style={{ backgroundColor: '#f8f9fa' }}>
-      <div className="book-card shadow-lg rounded-4 p-0 animate-on-scroll">
+    <div className=" px-4 py-5" >
+      <div className="singlebook-card  rounded-4 p-0 animate-on-scroll">
         <div className="row g-0">
           {/* Book Images Section */}
           <div className="col-lg-4 col-12 p-4 h-100">
             <BookImageSwiper 
               images={`${API_LINK}${bookImage}`} 
               title={bookData.book_title} 
-              className="h-100"
+              className="singleboo-img"
             />
           </div>
 
           {/* Book Details Section */}
           <div className="col-lg-8 col-12 p-4">
-            <div className="d-flex justify-content-between align-items-start mb-3">
+            <div className="d-flex justify-content-between align-items-start mb-3 flex-column-reverse flex-lg-row gap-4">
               <div className="flex-grow-1">
                 <h1 className="h2 mb-2">{bookData.book_title}</h1>
-                <p className="text-muted mb-3">{bookData.desc}</p>
                 <div className="d-flex align-items-center gap-3 mb-3 flex-wrap">
-                  <StarRating rating={bookData.book_rating} reviews={1210} />
+                  <StarRating rating={bookData.book_rating} reviews={displayReviews.length || 1210} />
                   {bookData.bestSelling && (
                     <span className="bestseller-badge">
                       #1 Best Seller
                     </span>
                   )}
-                  <span className="free-shipping">Free Shipping Today</span>
                 </div>
               </div>
               <div className="social-icons d-flex gap-2">
-                <button className="btn">
-                  <i className="fab fa-facebook-f"></i>
+                <button className="btn facebook-btn p-1 d-flex justify-content-center align-items-center">
+                  <Icon icon="ic:baseline-facebook" width="24" height="24" />
                 </button>
-                <button className="btn">
-                  <i className="fab fa-twitter"></i>
+                <button className="btn twitter-btn p-1 d-flex justify-content-center align-items-center">
+                  <Icon icon="prime:twitter" width="14" height="14" />
                 </button>
-                <button className="btn">
-                  <i className="fab fa-pinterest"></i>
+                <button className="btn pinterest-btn p-1 d-flex justify-content-center align-items-center">
+                  <Icon icon="mdi:pinterest" width="24" height="24" />
                 </button>
-                <button className="btn">
-                  <i className="fab fa-whatsapp"></i>
+                <button className="btn whatsapp-btn p-1 d-flex justify-content-center align-items-center">
+                  <Icon icon="ic:baseline-whatsapp" width="24" height="24" />
                 </button>
-                <button className="btn">
-                  <i className="fas fa-share"></i>
+                <button className="btn share-btn p-1 d-flex justify-content-center align-items-center">
+                  <Icon icon="material-symbols:share" width="24" height="24" />
                 </button>
               </div>
             </div>
@@ -444,16 +639,16 @@ const handleAddToCart = () => {
 
             <div className="border rounded-3 p-3 mb-4" style={{ backgroundColor: '#f8f9fa' }}>
               <div className="row align-items-center">
-                <div className="col-md-6">
-                  <div className="d-flex align-items-baseline gap-2">
+                <div className="col-md-3">
+                  <div className="d-flex align-items-baseline gap-2 justify-content-center mb-3 mb-md-0">
                     <span className="h3 text-primary mb-0">${discountedPrice?.toFixed(2)}</span>
                     {bookData.hasDiscount && (
                       <span className="text-muted text-decoration-line-through">${bookOriginalPrice?.toFixed(2)}</span>
                     )}
                   </div>
                 </div>
-                <div className="col-md-6">
-                  <div className="d-flex gap-2 justify-content-md-end">
+                <div className="col-md-9">
+                  <div className="d-flex gap-2 justify-content-center justify-content-md-end">
                     <div className="d-flex align-items-center border rounded-3 bg-white">
                       <button className="quantity-btn"
                         onClick={decrementQuantity}
@@ -465,11 +660,22 @@ const handleAddToCart = () => {
                       >+</button>
                     </div>
                     <button onClick={handleAddToCart} className="btn btn-primary add-to-cart-btn">
-                      <i className="fas fa-shopping-cart me-2"></i>
                       Add To Cart
                     </button>
-                    <button className="btn btn-outline-secondary rounded-circle" style={{ width: '48px', height: '48px' }}>
-                      <i className="fas fa-heart"></i>
+                    <button 
+                      onClick={handleAddToWishlist}
+                      disabled={wishlistLoading}
+                      className="btn btn-outline-secondary rounded-circle" 
+                      style={{ width: '48px', height: '48px' }}
+                      >
+                      {wishlistLoading ? (
+                        <span className="spinner-border spinner-border-sm"></span>
+                      ) : isInWishlist(bookData.id) ? (
+                          <Icon icon="line-md:heart-filled" width="24" height="24" style={{ color: '#e91e63' }} />
+                      ) : (
+                          <Icon icon="line-md:heart" width="24" height="24" />
+                      )
+                    }
                     </button>
                   </div>
                 </div>
@@ -480,7 +686,7 @@ const handleAddToCart = () => {
 
         {/* Tabs Section */}
         <div className="p-4 pt-0">
-          <ul className="nav nav-tabs border-0 mb-4">
+          <ul className="nav nav-tabs border-0 mb-4 d-flex flex-column flex-md-row justify-content-center align-items-center" role="tablist">
             <li className="nav-item">
               <button
                 className={`nav-link ${activeTab === 'details' ? 'active' : ''}`}
@@ -494,7 +700,7 @@ const handleAddToCart = () => {
                 className={`nav-link ${activeTab === 'reviews' ? 'active' : ''}`}
                 onClick={() => setActiveTab('reviews')}
               >
-                Customer Reviews
+                Customer Reviews ({displayReviews.length})
               </button>
             </li>
             <li className="nav-item">
@@ -557,30 +763,48 @@ const handleAddToCart = () => {
                       </tbody>
                     </table>
                   </div>
+                    <div>
+                      <h5>Description</h5>
+                      <p className="text-muted">{bookData.desc}</p>
+                    </div>
                 </div>
               </div>
             )}
 
             {activeTab === 'reviews' && (
               <div className="animate-on-scroll">
+                {/* Review Form */}
+                <ReviewForm bookId={singleBook.id} onReviewAdded={handleReviewAdded} />
+                
+                {/* Reviews List */}
                 <div className="row">
-                  {reviewsData.map((review, index) => (
-                    <div key={review.id} className={`col-md-6 ${index % 2 === 0 ? '' : ''}`}>
-                      <ReviewCard review={review} />
+                  {displayReviews.length > 0 ? (
+                    displayReviews.map((review, index) => (
+                      <div key={review.id} className={`col-md-6 ${index % 2 === 0 ? '' : ''}`}>
+                        <ReviewCard review={review} />
+                      </div>
+                    ))
+                  ) : (
+                    <div className="col-12 text-center py-4">
+                      <p className="text-muted">No reviews yet. Be the first to review this book!</p>
                     </div>
-                  ))}
+                  )}
                 </div>
               </div>
             )}
 
             {activeTab === 'recommended' && (
               <div className="animate-on-scroll">
-                <RecommendedBooks books={recommendedBooks} />
+                <RecommendedBooks 
+                categoryId={bookData.category.id}
+                docId={bookData.documentId}
+                />
               </div>
             )}
           </div>
         </div>
       </div>
+  
     </div>
   );
 };

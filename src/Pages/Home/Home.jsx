@@ -9,6 +9,10 @@ import Recommended from '../../Components/Home2/Recommended';
 import { Link } from 'react-router-dom';
 import API_LINK from '../../API/API';
 import axios from 'axios';
+import { useWishlist } from '../../Context/WishlistContext';
+import { useCart } from '../../Context/CartContext';
+import { Icon } from '@iconify/react/dist/iconify.js';
+import Categories from '../../Components/Categories/Categories';
 
 const Home = () => {
   const heroRef = useRef(null);
@@ -17,6 +21,12 @@ const Home = () => {
   const [books, setBooks] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [quantity, setQuantity] = useState(1)
+  const [wishlistLoading, setWishlistLoading] = useState(false);
+
+    const { addToCart } = useCart();
+    const { addToWishlist, isInWishlist, removeFromWishlist } = useWishlist();
+
 
   // Background colors to cycle through
   const backgroundColors = ['#FDD600', '#4169E1', '#DC143C', '#FF4500', '#2E8B57', '#8B4B9B', '#CD853F', '#FF4500'];
@@ -103,6 +113,55 @@ useEffect(() => {
       description: "Our dedicated support team is available round the clock to help you with any questions or concerns."
     }
   ];
+
+
+const handleAddToCart = (bookId) => {
+  // 1️⃣ فلتر الكتاب من الـ state بالـ id
+  const selectedBook = books.find(b => b.id === bookId);
+
+  if (!selectedBook) {
+    console.error("Book not found");
+    return;
+  }
+    const cartItems = {
+    ...selectedBook,
+    quantity: quantity,
+  };
+
+  // 2️⃣ ابعت الكتاب نفسه للـ cart
+  addToCart(cartItems);
+};
+
+const handleToggleWishlist = async (bookId) => {
+  // 1️⃣ جيب الكتاب بالـ id
+  const selectedBook = books.find(b => b.id === bookId);
+
+  if (!selectedBook) {
+    console.error("Book not found");
+    return;
+  }
+
+  setWishlistLoading(true);
+
+  try {
+    if (isInWishlist(selectedBook.id)) {
+      // ✅ لو موجود → شيله
+      await removeFromWishlist(selectedBook.id);
+      console.log("Removed from wishlist");
+    } else {
+      // ✅ لو مش موجود → ضيفه
+      await addToWishlist(selectedBook);
+      console.log("Added to wishlist");
+    }
+  } catch (err) {
+    console.error("Error toggling wishlist:", err);
+  } finally {
+    setWishlistLoading(false);
+  }
+};
+
+
+
 
   return (
     <div className="home-container">
@@ -218,23 +277,27 @@ useEffect(() => {
                     <SwiperSlide key={book.id} >
                       <div className="card book-card ">
                         <div 
-                          className="book-cover-container " 
+                          className="book-cover-container py-5" 
                           style={{ backgroundColor: book.color }}
                         >
-                          <div className="book-cover">
+                          <div className="book-cover w-75 h-75">
                             {/* Assuming the API returns image data, adjust the path as needed */}
+                            <Link className='d-flex justify-content-center' to={`/singlebook/${book.documentId}`}>
                             <img 
                               src={`${API_LINK}${book.image?.url}`}
                               alt={book.book_title} 
-                              className='img-fluid' 
+                              className='img-fluid w-75 m-auto' 
                               style={{backgroundPosition: 'center', backgroundSize:'cover'}} 
                             />
+                            </Link>
                           </div>
                         </div>
                         <div className="card-body book-card-body d-flex flex-column justify-content-between">
-                          <h5 className="card-title book-title">
-                            {book.book_title || book.title}
-                          </h5>
+                          <Link to={`/singlebook/${book.documentId}`}>
+                            <h5 className="card-title book-title">
+                              {book.book_title || book.title}
+                            </h5>
+                          </Link>
                           <p className="card-text book-author">
                             {book.author}
                           </p>
@@ -242,9 +305,28 @@ useEffect(() => {
                             <strong className="book-price">
                               ${book.book_price}
                             </strong>
-                            <button className="btn btn-add-to-cart">
+
+                            <div className='d-flex gap-1'>
+                            <button
+                              className='addToWishlist-home-btn btn '
+                              onClick={() => handleToggleWishlist(book.id)}
+                              disabled={wishlistLoading}
+                            >
+                              {wishlistLoading ? (
+                                <span className="spinner-border spinner-border-sm"></span>
+                              ) : isInWishlist(book.id) ? (
+                                <Icon icon="line-md:heart-filled" width="24" height="24" style={{ color: '#F0E3E3' }} />
+                              ) : (
+                                <Icon icon="line-md:heart" width="24" height="24" style={{ color: '#F0E3E3' }}/>
+                              )}
+                            </button>
+
+                            <button 
+                            onClick={() => handleAddToCart(book.id)}
+                            className=" btn-add-to-cart text-white">
                               Add to Cart
                             </button>
+                            </div>
                           </div>
                         </div>
                       </div>
@@ -262,14 +344,16 @@ useEffect(() => {
           </div>
           <div className="row text-center mt-4">
             <div className="col">
+              <Link to={`/shop`}>
               <button className="btn btn-outline-light shop-now-btn">
                 Shop Now
               </button>
+              </Link>
             </div>
           </div>
         </div>
       </section>
-      {books.map((book) => (
+      {/* {books.map((book) => (
         <Recommended
         key={book.id}
         funId={book.id}
@@ -280,7 +364,13 @@ useEffect(() => {
         price={book.book_price}
         img={`${API_LINK}${book.image?.url}`}
         />
-      ))}
+      ))} */}
+
+      <section className='categories-section'>
+        <h1>Categories</h1>
+        <Categories />
+      </section>
+
     </div>
   );
 };

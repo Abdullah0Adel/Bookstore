@@ -7,20 +7,21 @@ import 'swiper/css/navigation';
 import 'swiper/css/effect-fade';
 import { Toaster } from 'react-hot-toast';
 import { CartProvider } from './Context/CartContext';
+import { WishlistProvider } from './Context/WishlistContext';
+import { ReviewProvider } from './Context/ReviewContext';
 
 function App() {
 
   return (
-    <>
       <CartProvider>
-
+        <WishlistProvider>
+          <ReviewProvider>
           <RouterProvider router={router} />
           <Toaster />
+          </ReviewProvider>
+        </WishlistProvider>
       </CartProvider>
-
-
-    </>
-  )
+  );
 }
 
 export default App

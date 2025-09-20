@@ -482,9 +482,6 @@ useEffect(() => {
                     <div className="item-details">
                       <h6>{item.book_title}</h6>
                       <p className="author">Author: {item.author}</p>
-                      {item.freeShipping && (
-                        <span className="free-shipping">📦 Free Shipping</span>
-                      )}
                     </div>
                     <div className="item-price">${item.book_price}</div>
                     <div className="item-controls">

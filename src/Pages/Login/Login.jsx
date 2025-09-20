@@ -4,10 +4,12 @@ import * as Yup from 'yup';
 import { Link, useNavigate } from 'react-router-dom';
 import styles from './Login.module.css';
 import toast from 'react-hot-toast';
+import { useCart } from '../../Context/CartContext';
 
 const Login = () => {
   const [apiError, setApiError] = useState('');
   const navigate = useNavigate();
+  const { mergeCartsOnLogin } = useCart();
 
   // Validation schema
   const validationSchema = Yup.object({
@@ -50,6 +52,9 @@ const Login = () => {
 
         // Redirect to profile page
         navigate('/');
+        if (mergeCartsOnLogin) {
+        await mergeCartsOnLogin(data.user.id);
+      }
         toast.success(`Welcome back, ${data.user.username}!`);
       }
     } catch (error) {

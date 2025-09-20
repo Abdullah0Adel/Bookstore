@@ -4,8 +4,11 @@ import 'bootstrap/dist/css/bootstrap.min.css';
 import { Link, useLocation } from 'react-router-dom'; // Add useLocation import
 import './NavBar.css'; // Import your custom CSS file
 import { useCart } from '../../Context/CartContext';
+import { useWishlist } from '../../Context/WishlistContext';
 import { Icon } from '@iconify/react';
 import ToggleMenu from '../../Components/ToggleMenu/ToggleMenu';
+import SearchBar from '../../Components/SearchBar/SearchBar';
+import SearchMobileView from '../../Components/SearchMobileView/SearchMobileView';
 
 
 const NavBar = () => {
@@ -13,16 +16,29 @@ const NavBar = () => {
   const [userName, setUserName] = useState ("");
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const location = useLocation(); // Add this to get current location
+  const [searchQuery, setSearchQuery] = useState('');
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [mobileQuickLinks, setMobileQuickLinks] = useState(false);
+
 
 const {
   cartItems,
   setCartItems
 } = useCart();
 
+const {
+  wishlistItems,
+} = useWishlist();
+
+
+
   // const cartLength = cartItems.flatMap(cart => cart.items)
 
 const itemsCount = cartItems?.reduce((total, cart) => total + (cart.items?.length || 0), 0) || 0;
     console.log(itemsCount);
+
+
+const wishlistCount = wishlistItems.reduce((total, wishlist) => total + (wishlist.items.length || 0), 0);
 
   // Helper function to check if a link is active
   const isActiveLink = (path) => {
@@ -55,13 +71,32 @@ const itemsCount = cartItems?.reduce((total, cart) => total + (cart.items?.lengt
     setIsMenuOpen(!isMenuOpen);
   }
 
-  const token = localStorage.getItem("token")
+  const token = localStorage.getItem("token");
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    // Handle search submission logic here
+    if (searchQuery.trim() !== '') {
+      console.log('Searching for:', searchQuery);
+      // You can navigate to a search results page or perform the search action here
+    }
+  };
+
+  const handlesearchMobileView = () => {
+    setIsSearchOpen(!isSearchOpen);
+  }
+
+  const handleMobileQuickLinks = () => {
+    setMobileQuickLinks(!mobileQuickLinks);
+  }
 
 
   return (
     <nav className={`navbar navbar-expand-lg fixed-top transition-all duration-300 ${
       isScrolled ? 'navbar-scrolled' : 'navbar-transparent'
-    }`}>
+    }`}
+
+    >
       <div className="container relative">
 
 
@@ -171,6 +206,15 @@ const itemsCount = cartItems?.reduce((total, cart) => total + (cart.items?.lengt
           <span className="brand-text">Bookarin</span>
         </Link>
 
+        <div className='d-flex align-items-center gap-3'>
+
+          
+        <div className='.search-mobile-container'>
+          <button onClick={handlesearchMobileView} className={`search-btn-mobile  btn border-0 d-lg-none d-block`}>
+          <Icon icon="ic:round-search" width="30" height="30" />
+          </button>
+        </div>
+
         {/* Mobile toggle */}
         <button
           className="navbar-toggler  border-0"
@@ -180,6 +224,7 @@ const itemsCount = cartItems?.reduce((total, cart) => total + (cart.items?.lengt
         >
           <Icon onClick={handleToggleMenu} icon="material-symbols:menu-rounded" width="40" height="40" />
         </button>
+        </div>
 
         {/* Nav items */}
         <div className="collapse navbar-collapse" id="navbarNav">
@@ -212,23 +257,31 @@ const itemsCount = cartItems?.reduce((total, cart) => total + (cart.items?.lengt
 
           {/* Right side icons */}
           <div className="d-flex align-items-center gap-3">
-            <div className="search-container position-relative d-none d-md-block">
+            {/* <div className="search-container position-relative d-none d-md-block">
               <input
                 type="text"
                 className="form-control search-input"
+                ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
                 placeholder="Search books..."
               />
               <FiSearch className="search-icon" />
+            </div> */}
+            <div className="search-container">
+            <SearchBar  />
             </div>
             
             <div className="nav-icons d-flex gap-3">
               <div className="nav-icon-wrapper">
-                <FiBell className="nav-icon " />
-                <span className="notification-badge">2</span>
+                <Link to={'/wishlist'} className='text-danger'>
+                <Icon icon="bxs:book-heart" width="24" height="24" />
+                {wishlistCount > 0 && (
+                  <span className="notification-badge">{wishlistCount}</span>
+                )}
+                </Link>
               </div>
               <div className="nav-icon-wrapper">
-                <Link to={"/cart"} >
-                <FiShoppingCart className="nav-icon" />
+                <Link to={"/cart"} className='text-secondary'>
+                <Icon icon="mdi:cart" width="24" height="24" />
     {itemsCount > 0 && (
       <span className="cart-badge">{itemsCount}</span>
     )}
@@ -236,8 +289,8 @@ const itemsCount = cartItems?.reduce((total, cart) => total + (cart.items?.lengt
                 </Link>
               </div>
               <div className="nav-icon-wrapper">
-                <Link to={"/profile"} >
-                  <FiUser className="nav-icon text-dark" />
+                <Link to={"/profile"} className='text-dark'>
+                  <Icon icon="iconamoon:profile-fill" width="24" height="24" />
                   </Link>
               </div>
             </div>
@@ -245,6 +298,52 @@ const itemsCount = cartItems?.reduce((total, cart) => total + (cart.items?.lengt
             <div className="user-info d-none d-lg-block">
               <span className="user-name text-dark">{userName || "Guest"}</span>
             </div>
+          </div>
+        </div>
+
+        <div className={`search-mobile-toggle ${isSearchOpen ? 'search-btn-mobile-active' : ''}`}>
+          <SearchMobileView closeSearchToggle = {() => {setIsSearchOpen(false)}} />
+        </div>
+
+
+
+        <div className="mobile-quick-links d-flex flex-column align-items-end gap-2">
+          <button 
+          onClick={handleMobileQuickLinks}
+          className={`mobile-quick-links-toggle d-flex justify-content-center align-items-center`}
+          >
+            {mobileQuickLinks ? (
+              <Icon icon="iconamoon:arrow-up-2-bold" width="30" height="30" />
+            ) : (
+              <Icon icon="iconamoon:arrow-down-2-bold" width="30" height="30" />
+            )
+          }
+          </button>
+
+          <div className={`mobile-quick-links-menu ${mobileQuickLinks ? "mobile-quick-links-menu-active" : ""} d-flex flex-column`}>
+            <Link to={'/shop'}>
+            <button className='mobile-quick-links-btns mb-2'>
+              <Icon icon="lsicon:shelf-outline" width="30" height="30" />
+            </button>
+            </Link>
+
+            <Link to={'/cart'}>
+            <button className='mobile-quick-links-btns mb-2 length-relative'>
+              <Icon icon="mdi:cart" width="30" height="30" />
+              {itemsCount > 0 && (
+                <span className="length-badge-mobile">{itemsCount}</span>
+              )}
+            </button>
+            </Link>
+
+            <Link to={'/wishlist'}>
+            <button className='mobile-quick-links-btns mb-2 length-relative'>
+              <Icon icon="bxs:book-heart" width="30" height="30" />
+            {wishlistCount > 0 && (
+              <span className="length-badge-mobile">{wishlistCount}</span>
+            )}
+            </button>
+            </Link>
           </div>
         </div>
       </div>

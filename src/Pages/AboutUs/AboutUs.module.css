@@ -1,0 +1,292 @@
+.aboutUs {
+  background: #f8f9fa;
+  overflow-x: hidden;
+}
+
+.missionSection {
+  padding: 80px 0;
+  background: white;
+}
+
+.missionTitle {
+  font-size: 2.5rem;
+  font-weight: 700;
+  color: #2c3e50;
+  margin-bottom: 60px;
+  opacity: 0;
+  animation: fadeInUp 1s ease-out forwards;
+}
+
+.missionCard {
+  background: white;
+  border-radius: 15px;
+  padding: 40px 30px;
+  box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+  height: 100%;
+  transition: all 0.4s ease;
+  border: 1px solid #eee;
+  opacity: 0;
+  transform: translateY(50px);
+  color: #2c3e50 !important;
+}
+
+.missionCard.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.missionCard:hover {
+  transform: translateY(-10px);
+  box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+  border-color: #e74c3c;
+}
+
+.missionCard:hover .cardTitle {
+  color: #e74c3c;
+}
+
+.cardTitle {
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: #2c3e50;
+  margin-bottom: 20px;
+  transition: color 0.3s ease;
+}
+
+.cardDescription {
+  color: #666;
+  line-height: 1.6;
+  margin-bottom: 25px;
+  font-size: 0.95rem;
+}
+
+.cardLink {
+  color: #e74c3c;
+  text-decoration: none;
+  font-weight: 500;
+  position: relative;
+  display: inline-block;
+  transition: transform 0.3s ease;
+}
+
+.cardLink:hover {
+  transform: translateX(10px);
+  color: #c0392b;
+}
+
+.cardLink::after {
+  content: '';
+  position: absolute;
+  width: 0;
+  height: 2px;
+  bottom: -2px;
+  left: 0;
+  background-color: #e74c3c;
+  transition: width 0.3s ease;
+}
+
+.cardLink:hover::after {
+  width: 100%;
+}
+
+.contactSection {
+  background-image: linear-gradient(270deg, #3b2f4acb 0%, #3b2f4a83 100%), url('/images/contact-img.jpg');
+  padding: 80px 0;
+  color: white;
+}
+
+.contactContent {
+  opacity: 0;
+  transform: translateY(50px);
+  transition: all 0.8s ease;
+}
+
+.contactContent.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.contactTitle {
+  font-size: 2.2rem;
+  font-weight: 700;
+  margin-bottom: 15px;
+}
+
+.contactSubtitle {
+  font-size: 1.8rem;
+  font-weight: 600;
+  margin-bottom: 30px;
+}
+
+.contactDescription {
+  font-size: 1rem;
+  margin-bottom: 40px;
+  opacity: 0.9;
+}
+
+.contactInfo {
+  margin-bottom: 40px;
+}
+
+.contactItem {
+  display: flex;
+  align-items: center;
+  margin-bottom: 20px;
+  padding: 15px;
+  background: rgba(255,255,255,0.1);
+  border-radius: 10px;
+  backdrop-filter: blur(10px);
+  transition: all 0.3s ease;
+}
+
+.contactItem:hover {
+  transform: translateX(10px);
+  background: rgba(255,255,255,0.2);
+}
+
+.contactIcon {
+  font-size: 1.5rem;
+  margin-right: 15px;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255,255,255,0.2);
+  border-radius: 50%;
+}
+
+.contactForm {
+  opacity: 0;
+  transform: translateX(50px);
+  transition: all 0.8s ease 0.3s;
+}
+
+.contactForm.visible {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.formGroup {
+  margin-bottom: 25px;
+}
+
+.formControl {
+  background: rgba(255,255,255,0.1);
+  border: 1px solid rgba(65, 65, 65, 0.3);
+  border-radius: 10px;
+  padding: 15px 20px;
+  color: black !important;
+  font-size: 1rem;
+  transition: all 0.3s ease;
+  backdrop-filter: blur(10px);
+}
+
+.formControl:focus {
+  background: rgba(255,255,255,0.2);
+  border-color: rgba(255,255,255,0.6);
+  outline: solid 3px rgba(140, 140, 140, 0.284);
+  box-shadow: 0 0 0 0.2rem rgba(238,90,36,0.25);
+  box-shadow: 0 0 0 0.2rem rgba(255,255,255,0.25);
+  color: gray;
+}
+
+.formControl::placeholder {
+  color: rgba(87, 87, 87, 0.7);
+}
+
+.submitBtn {
+  background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+  border: none;
+  padding: 15px 40px;
+  border-radius: 25px;
+  color: white;
+  font-weight: 600;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: all 1s ease;
+  box-shadow: 0 5px 15px rgba(238, 90, 36, 0.4);
+}
+
+.submitBtn:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 25px rgba(238, 90, 36, 0.6);
+  background: linear-gradient(135deg, #ee5a24, #ff6b6b);
+}
+
+.swiperContainer {
+  padding: 40px 60px;
+  position: relative;
+}
+
+.swiperContainer :global(.swiper-pagination-bullet) {
+  background: #e74c3c;
+  opacity: 0.4;
+}
+
+.swiperContainer :global(.swiper-pagination-bullet-active) {
+  opacity: 1;
+}
+
+.swiperContainer :global(.swiper-button-next),
+.swiperContainer :global(.swiper-button-prev) {
+  color: #e74c3c;
+  width: 44px;
+  height: 44px;
+  margin-top: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  background: white;
+  border-radius: 50%;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+  transition: all 0.3s ease;
+}
+
+.swiperContainer :global(.swiper-button-next:hover),
+.swiperContainer :global(.swiper-button-prev:hover) {
+  background: #e74c3c;
+  color: white;
+  transform: translateY(-50%) scale(1.1);
+  box-shadow: 0 4px 15px rgba(231, 76, 60, 0.3);
+}
+
+.swiperContainer :global(.swiper-button-prev) {
+  left: 10px;
+}
+
+.swiperContainer :global(.swiper-button-next) {
+  right: 10px;
+}
+
+.swiperContainer :global(.swiper-button-next::after),
+.swiperContainer :global(.swiper-button-prev::after) {
+  font-size: 18px;
+  font-weight: bold;
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 768px) {
+  .missionTitle,
+  .contactTitle {
+    font-size: 2rem;
+  }
+  
+  .missionCard {
+    opacity: 1 !important;
+    transform: translateY(0) !important;
+  }
+  
+  .contactForm {
+    margin-top: 40px;
+  }
+}

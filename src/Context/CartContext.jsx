@@ -12,6 +12,8 @@ export const CartProvider = ({ children }) => {
   const [totalPrice, setTotalPrice] = useState(0);
   const [loading, setLoading] = useState(true);
 
+
+
   const shippingCost = 50;
   const FREE_SHIPPING_THRESHOLD = 1000;
   const hasFreeShipping = totalPrice >= FREE_SHIPPING_THRESHOLD;
@@ -35,15 +37,7 @@ export const CartProvider = ({ children }) => {
     return localStorage.getItem('token');
   };
 
-
-  // useEffect(() => {
-  //   const total = cartItems.reduce(
-  //     (sum ,item) => sum + item.items.book_price * item.items.quantity,
-  //     0
-  //   );
-  //   console.log(`${cartItems.book_title}'s total price ` ,total)
-  //   setTotalPrice(total);
-  // }, [cartItems]);
+  const [currentUserId, setCurrentUserId] = useState(() => getUserId());
 
 
   // ✅ Load cart data from Strapi backend
@@ -59,7 +53,7 @@ export const CartProvider = ({ children }) => {
     }
 
     try {
-      const response = await axios.get(`http://localhost:1337/api/carts`, {
+      const response = await axios.get(`${API_LINK}/api/carts`, {
         headers: {
           Authorization: token ? `Bearer ${token}` : undefined,
         },
@@ -72,22 +66,8 @@ export const CartProvider = ({ children }) => {
       });
 
       if (response.data && response.data.data) {
-        // const cartData = response.data.data.map((item) => {
-        //   const attributes = item || item;
-        //   return {
-        //     cartItemId: item.documentId,
-        //     id: item.id,
-        //     items: [],
-        //   users_permissions_user: attributes.users_permissions_user, // ✅ هنا بقى مربوط صح
-        //   };
-
-        // });
-
         setCartItems(response.data.data);
         console.log(response.data.data);
-// const cartIds = cartData.map(item => item.id);
-// localStorage.setItem("cartIds", JSON.stringify(cartIds));
-
       }
 
       setLoading(false);
@@ -101,7 +81,9 @@ export const CartProvider = ({ children }) => {
   // ✅ Load cart when component mounts
   useEffect(() => {
     loadCart();
-  }, []);
+  }, [currentUserId]);
+
+
 
 
 
@@ -141,7 +123,7 @@ const addToCart = async (newItem) => {
     const headers = { Authorization: `Bearer ${token}` };
 
     // Step 1: Check if user already has a cart
-    const cartRes = await axios.get(`http://localhost:1337/api/carts`, {
+    const cartRes = await axios.get(`${API_LINK}/api/carts`, {
       headers,
       params: {
         filters: {
