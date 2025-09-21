@@ -5,7 +5,7 @@ import 'swiper/css';
 import 'swiper/css/navigation';
 import 'swiper/css/pagination';
 import axios from 'axios';
-import styles from './Shop.module.css'; // Import CSS Modules
+import styles from './Shop.module.css';
 import { Icon } from '@iconify/react/dist/iconify.js';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useWishlist } from '../../Context/WishlistContext';

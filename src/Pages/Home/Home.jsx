@@ -115,7 +115,7 @@ useEffect(() => {
 
 
 const handleAddToCart = (bookId) => {
-  // 1 فلتر الكتاب من الـ state بالـ id
+  // 1️⃣ فلتر الكتاب من الـ state بالـ id
   const selectedBook = books.find(b => b.id === bookId);
 
   if (!selectedBook) {
@@ -127,12 +127,12 @@ const handleAddToCart = (bookId) => {
     quantity: quantity,
   };
 
-  // 2 ابعت الكتاب نفسه للـ cart
+  // 2️⃣ ابعت الكتاب نفسه للـ cart
   addToCart(cartItems);
 };
 
 const handleToggleWishlist = async (bookId) => {
-  // 1 جيب الكتاب بالـ id
+  // 1️⃣ جيب الكتاب بالـ id
   const selectedBook = books.find(b => b.id === bookId);
 
   if (!selectedBook) {
@@ -144,7 +144,7 @@ const handleToggleWishlist = async (bookId) => {
 
   try {
     if (isInWishlist(selectedBook.id)) {
-      // لو موجود → شيله  
+      // ✅ لو موجود → شيله
       await removeFromWishlist(selectedBook.id);
       console.log("Removed from wishlist");
     } else {

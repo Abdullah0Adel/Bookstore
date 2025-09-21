@@ -68,7 +68,7 @@ export default function SearchBar() {
     }
 
     const handleResultClick = (book) => {
-        navigate(`/book/${book.id}`);
+        navigate(`/singlebook/${book.documentId}`);
         setShowResults(false);
         setSearchTerm('');
         setSearchResults([]);

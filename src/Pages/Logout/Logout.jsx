@@ -10,15 +10,10 @@ function Logout() {
         const handleLogoutClick = () => {
             localStorage.setItem('token', '');
             localStorage.setItem('user', '');
-            // Remove token from cookies
+
             Cookies.remove('token');
             Cookies.remove('user');
-            // Optionally, you can clear all cookies
-            // Cookies.removeAll();
-            // Optionally, you can clear local storage
-            // localStorage.clear();
-            // Optionally, you can redirect to a different page
-            // For example, redirect to the login page
+
             toast.success('Logout successful');
             navigate('/login')
         }
