@@ -57,10 +57,10 @@ function SearchMobileView({closeSearchToggle}) {
         setShowResults(true);
     }
 
-    const handleSearchSubmit = (e) => { // Fixed typo: hndleSearchSubmit -> handleSearchSubmit
+    const handleSearchSubmit = (e) => { 
         e.preventDefault();
         
-        if (searchTerm.trim() === '') return; // Fixed: trim() instead of trim === ''
+        if (searchTerm.trim() === '') return; 
 
         console.log("Searching for:", searchTerm);
 
@@ -84,15 +84,7 @@ function SearchMobileView({closeSearchToggle}) {
         setTimeout(() => setShowResults(false), 200);
     }
 
-//     useEffect(() => {
-//         function handleClickOutside(event){
-//             if (wrapperRef.current && !wrapperRef.current.contains(event.target)){
-//                 closeSearchToggle(false);
-//             }
-//             document.addEventListener("mousedown", handleClickOutside);
-//   return () => document.removeEventListener("mousedown", handleClickOutside);
-//         }
-//     }, [closeSearchToggle])
+
 
 
     useEffect(() => {

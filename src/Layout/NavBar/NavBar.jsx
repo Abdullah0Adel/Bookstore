@@ -6,7 +6,6 @@ import './NavBar.css'; // Import your custom CSS file
 import { useCart } from '../../Context/CartContext';
 import { useWishlist } from '../../Context/WishlistContext';
 import { Icon } from '@iconify/react';
-import ToggleMenu from '../../Components/ToggleMenu/ToggleMenu';
 import SearchBar from '../../Components/SearchBar/SearchBar';
 import SearchMobileView from '../../Components/SearchMobileView/SearchMobileView';
 
@@ -55,6 +54,7 @@ const wishlistCount = wishlistItems.reduce((total, wishlist) => total + (wishlis
     };
 
     setUserName(getUserName());
+    console.log(getUserName());
   }, []);
 
   useEffect(() => {
@@ -100,7 +100,7 @@ const wishlistCount = wishlistItems.reduce((total, wishlist) => total + (wishlis
       <div className="container relative">
 
 
-        {/* Overlay layer - now with higher z-index */}
+        {/* Overlay layer - with higher z-index */}
         <div 
           onClick={() => {
             if (isMenuOpen) handleToggleMenu();
@@ -121,6 +121,15 @@ const wishlistCount = wishlistItems.reduce((total, wishlist) => total + (wishlis
             className={`toggle-link ${isActiveLink("/") ? "toggle-link-active" : ""}`}
             >
             <div>Home</div>
+            </Link>
+
+            <Link to={"/aboutus"}
+              onClick={() => {
+              setIsMenuOpen(false)
+            }}
+            className={`toggle-link ${isActiveLink("/aboutus") ? "toggle-link-active" : ""}`}
+            >
+            <div>About Us</div>
             </Link>
             
             <Link to={"/shop"}
@@ -203,7 +212,7 @@ const wishlistCount = wishlistItems.reduce((total, wishlist) => total + (wishlis
         {/* Brand */}
         <Link className="navbar-brand d-flex align-items-center" to={"/"}>
           <div className="brand-icon me-2">📚</div>
-          <span className="brand-text">Bookarin</span>
+          <span className="brand-text">Bookrain</span>
         </Link>
 
         <div className='d-flex align-items-center gap-3'>
@@ -288,16 +297,41 @@ const wishlistCount = wishlistItems.reduce((total, wishlist) => total + (wishlis
 
                 </Link>
               </div>
+
+              
+              {token ? (
+
+              <>
               <div className="nav-icon-wrapper">
                 <Link to={"/profile"} className='text-dark'>
                   <Icon icon="iconamoon:profile-fill" width="24" height="24" />
                   </Link>
               </div>
-            </div>
-
             <div className="user-info d-none d-lg-block">
               <span className="user-name text-dark">{userName || "Guest"}</span>
             </div>
+
+              </>
+              ) : (
+                <>
+                <div className="">
+                <Link to={"/login"} className='text-dark'>
+                <button className='btn-login'>
+                Login
+                </button>
+                </Link>
+              </div>
+              <div>
+                <Link to={"/register"}>
+                <button className='btn-register'>
+                Register
+                </button>
+                </Link>
+              </div>
+              </>
+              )}
+            </div>
+
           </div>
         </div>
 

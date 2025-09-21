@@ -24,6 +24,7 @@ function CategoryBooks() {
           params: {
             populate: 'books.image',
             //لو عايز اجيب صورة داتا كتاب جوا مصفوفة الكاتيجوري بحدد اسمها مبكتبش)(*)
+            //عشان بيبقا معمولهم relation في الداتابيز
           },
         });
 

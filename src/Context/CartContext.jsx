@@ -18,7 +18,7 @@ export const CartProvider = ({ children }) => {
   const FREE_SHIPPING_THRESHOLD = 1000;
   const hasFreeShipping = totalPrice >= FREE_SHIPPING_THRESHOLD;
 
-  // ✅ Get user ID from localStorage
+  //  Get user ID from localStorage
   const getUserId = () => {
     const user = localStorage.getItem('user');
     if (!user) return null;
@@ -32,7 +32,7 @@ export const CartProvider = ({ children }) => {
     }
   };
 
-  // ✅ Get authentication token
+  //  Get authentication token
   const getAuthToken = () => {
     return localStorage.getItem('token');
   };
@@ -40,7 +40,7 @@ export const CartProvider = ({ children }) => {
   const [currentUserId, setCurrentUserId] = useState(() => getUserId());
 
 
-  // ✅ Load cart data from Strapi backend
+  //  Load cart data from Strapi backend
   const loadCart = async () => {
     setLoading(true);
 
@@ -221,52 +221,8 @@ const updateCartItem = async (itemId, updates) => {
 };
 
 
-//   // ✅ Update Cart Item
-// const updateCartItem = async (cartItemId, updates) => {
-//   try {
-//     if (!cartItemId) {
-//       console.error('Missing cart item ID for update');
-//       toast.error('Failed to update cart: item ID not found');
-//       return;
-//     }
 
-//     const token = getAuthToken();
-//     if (!token) {
-//       toast.error('Authentication token not found');
-//       return;
-//     }
-
-//     // Update in Strapi
-//     const response = await axios.put(
-//       `http://localhost:1337/api/carts/${cartItemId}`,
-//       {
-//         data: updates
-//       },
-//       {
-//         headers: {
-//           Authorization: `Bearer ${token}`
-//         }
-//       }
-//     );
-
-//     if (response.data) {
-//       // ✅ Update the state with the new data
-//       const updatedCart = cartItems.map(item =>
-//         item.cartItemId === cartItemId ? { ...item, ...updates } : item
-//       );
-
-//       setCartItems(updatedCart);
-//       toast.success('Cart updated successfully!');
-//     }
-//   } catch (error) {
-//     console.error('Error updating cart item:', error);
-//     toast.error('Failed to update cart item');
-//   }
-// };
-
-
-
-// ✅ Fixed removeFromCart function in CartContext.jsx
+// removeFromCart function in CartContext.jsx
 const removeFromCart = async (itemId) => {
   try {
     const token = getAuthToken();
@@ -304,7 +260,7 @@ const removeFromCart = async (itemId) => {
   }
 };
 
-//   // ✅ Clear entire cart
+// Clear entire cart
   const clearCart = async () => {
     try {
           const token = getAuthToken();

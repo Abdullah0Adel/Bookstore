@@ -6,6 +6,7 @@ import toast from 'react-hot-toast';
 import axios from 'axios';
 import API_LINK from '../../API/API';
 import { useNavigate } from 'react-router-dom';
+import { Icon } from '@iconify/react';
 
 function Checkout() {
   const {
@@ -19,6 +20,8 @@ function Checkout() {
 
 
   const [paymentMethod, setPaymentMethod] = useState('cash');
+  const [allPromocode, setAllPromocode] = useState([]);
+  // const [promocodeToCopy, setPromocodeToCopy] = useState('');
   const [promoCode, setPromoCode] = useState('');
   const [availablePromoCodes, setAvailablePromoCodes] = useState([]);
   const [promoCodeError, setPromoCodeError] = useState('');
@@ -145,12 +148,13 @@ useEffect(() => {
                 },
             });
 
+            setAllPromocode(res.data.data);
             if (res.status === 200 && res.data) {
                 const data = res.data;
                 if (data && data.data) {
                     console.log("All promocodes from API:", data.data);
                     
-                    // ✅ FIXED: Filter out promo codes already used by this user
+                    // Filter out promo codes already used by this user
                     const availableCodes = data.data.filter(item => {
                         // Check if current user ID exists in the promo code's users list
                         const hasUserUsedCode = item.users_permissions_users && 
@@ -173,7 +177,7 @@ useEffect(() => {
                         }
                     });
 
-                    // ✅ FIXED: Always set available codes (even if empty)
+                    // Always set available codes (even if empty)
                     setAvailablePromoCodes(availableCodes);
                     
                     console.log("Available promo codes for user:", availableCodes);
@@ -182,7 +186,7 @@ useEffect(() => {
                         console.log(item.promo_code, "===>", "discount value: ", item.discount_value);
                     });
 
-                    // ✅ FIXED: Show appropriate message based on results
+                    // Show appropriate message based on results
                     if (availableCodes.length === 0 && data.data.length > 0) {
                         setPromoCodeError("You have already used all available promo codes");
                     } else if (data.data.length === 0) {
@@ -203,7 +207,7 @@ useEffect(() => {
         console.error('Error loading promo codes:', error);
         setPromoCodeError("Failed to load promo codes");
         
-        // 🔥 ADDITIONAL DEBUG: Log the error details
+        // ADDITIONAL DEBUG: Log the error details
         if (error.message.includes('JSON')) {
             console.error('JSON parsing error - check localStorage user data format');
         }
@@ -326,6 +330,8 @@ useEffect(() => {
       setIsProcessing(false);
     }
   }
+
+
 
   return (
     <div className="checkout-container">
@@ -594,6 +600,60 @@ useEffect(() => {
               </button>
             </div>
           </div>
+
+
+
+
+<div>
+  <h3>Promocodes :</h3>
+  {allPromocode.map((promo) => {
+    
+    const code = promo.promo_code ?? "";
+    const discount = promo.discount_value ?? 0;
+    const range = promo.range ??  0;
+    const id = promo.id ;
+
+    return (
+      <div key={id} className='mb-2 p-2' style={{background: "#d5d5d5ff", borderRadius: "8px"}}>
+        <div className="row align-items-center">
+          <div className='col-3'>
+            <strong>{code}</strong>
+          </div>
+
+          <div className='col-2'>
+            {Math.round(discount * 100)}% off
+          </div>
+
+          <div className='col-5'>
+            Min Order: ${range} 
+          </div>
+
+          <div className='col-2'>
+            <button
+              className="btn"
+              onClick={() => {
+                // انسخ النص مباشرة وحط state لو حابب تحتفظ به
+                navigator.clipboard.writeText(code)
+                  .then(() => {
+                    toast.success("Text Copied");
+                  })
+                  .catch(err => {
+                    console.error("error copy: ", err);
+                    toast.error("error copy: ", err);
+                  });
+              }}
+            >
+              <Icon icon="stash:copy" width="20" height="20" />
+            </button>
+          </div>
+        </div>
+      </div>
+    )
+  })}
+</div>
+
+
+
         </div>
       </div>
     </div>

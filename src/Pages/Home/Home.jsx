@@ -42,8 +42,7 @@ useEffect(() => {
         },
       });
 
-      // axios لا يحتاج لفحص `ok`، لأنه يرمي خطأ لو status >= 400
-      const books = response.data.data; // حسب شكل استجابة Strapi
+      const books = response.data.data; 
 
       const booksWithColors = books.map((book, index) => ({
         ...book,
@@ -116,7 +115,7 @@ useEffect(() => {
 
 
 const handleAddToCart = (bookId) => {
-  // 1️⃣ فلتر الكتاب من الـ state بالـ id
+  // 1 فلتر الكتاب من الـ state بالـ id
   const selectedBook = books.find(b => b.id === bookId);
 
   if (!selectedBook) {
@@ -128,12 +127,12 @@ const handleAddToCart = (bookId) => {
     quantity: quantity,
   };
 
-  // 2️⃣ ابعت الكتاب نفسه للـ cart
+  // 2 ابعت الكتاب نفسه للـ cart
   addToCart(cartItems);
 };
 
 const handleToggleWishlist = async (bookId) => {
-  // 1️⃣ جيب الكتاب بالـ id
+  // 1 جيب الكتاب بالـ id
   const selectedBook = books.find(b => b.id === bookId);
 
   if (!selectedBook) {
@@ -145,7 +144,7 @@ const handleToggleWishlist = async (bookId) => {
 
   try {
     if (isInWishlist(selectedBook.id)) {
-      // ✅ لو موجود → شيله
+      // لو موجود → شيله  
       await removeFromWishlist(selectedBook.id);
       console.log("Removed from wishlist");
     } else {
@@ -293,8 +292,8 @@ const handleToggleWishlist = async (bookId) => {
                           </div>
                         </div>
                         <div className="card-body book-card-body d-flex flex-column justify-content-between">
-                          <Link to={`/singlebook/${book.documentId}`}>
-                            <h5 className="card-title book-title">
+                          <Link to={`/singlebook/${book.documentId}`} className='text-decoration-none text-dark'>
+                            <h5 className="card-title book-title ">
                               {book.book_title || book.title}
                             </h5>
                           </Link>
