@@ -23,16 +23,7 @@ const Profile = () => {
           <h2>General Information</h2>
           
           <div className={styles.formRow}>
-            {/* <div className={styles.formGroup}>
-              <label htmlFor="firstName">First Name</label>
-              <input 
-                type="text" 
-                id="firstName" 
-                value={``}
-                readOnly 
-                className={styles.formControl}
-              />
-            </div> */}
+
             <div className={styles.formGroup}>
               <label htmlFor="lastName">Name</label>
               <input 
@@ -55,28 +46,6 @@ const Profile = () => {
               className={styles.formControl}
             />
           </div>
-          
-          {/* <div className={styles.formGroup}>
-            <label htmlFor="phone">Phone number</label>
-            <input 
-              type="tel" 
-              id="phone" 
-              value="123456789" 
-              readOnly 
-              className={styles.formControl}
-            />
-          </div>
-          
-          <div className={styles.formGroup}>
-            <label htmlFor="address">Address</label>
-            <input 
-              type="text" 
-              id="address" 
-              value="Maadi, Cairo, Egypt." 
-              readOnly 
-              className={styles.formControl}
-            />
-          </div> */}
           
           <div>
           <Logout/>

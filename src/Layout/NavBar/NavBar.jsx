@@ -97,7 +97,7 @@ const wishlistCount = wishlistItems.reduce((total, wishlist) => total + (wishlis
     }`}
 
     >
-      <div className="container relative">
+      <div className="container-fluid px-4 relative">
 
 
         {/* Overlay layer - with higher z-index */}
@@ -297,6 +297,12 @@ const wishlistCount = wishlistItems.reduce((total, wishlist) => total + (wishlis
 
                 </Link>
               </div>
+                            <div className="nav-icon-wrapper">
+                <Link to={"/orderhistory"} className='text-secondary'>
+                <Icon icon="mdi:truck" width="24" height="24" />
+                </Link>
+              </div>
+
 
               
               {token ? (

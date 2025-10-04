@@ -6,7 +6,8 @@ import axios from 'axios';
 import './SearchMobileView.css'
 
 function SearchMobileView({closeSearchToggle}) {
-        const [allBooks, setAllBooks] = useState([]);
+
+    const [allBooks, setAllBooks] = useState([]);
     const [showResults, setShowResults] = useState(false);
     const [searchTerm, setSearchTerm] = useState('');
     const [searchResults, setSearchResults] = useState([]); // Fixed typo: searchReults -> searchResults

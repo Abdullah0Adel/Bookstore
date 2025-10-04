@@ -20,7 +20,7 @@ const OrderHistory = () => {
     }
   };
 
-  // ✅ Get authentication token
+  //  authentication token
   const getAuthToken = () => {
     return localStorage.getItem('token');
   };

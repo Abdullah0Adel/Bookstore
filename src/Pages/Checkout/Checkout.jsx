@@ -85,11 +85,11 @@ useEffect(() => {
         return;
     }
     
-    // ✅ FIXED: Check if promo code exists in available codes (not used codes)
+    // Check if promo code exists in available codes (not used codes)
     const foundPromoCode = availablePromoCodes.find(item => item.promo_code === promoCode);
 
     if (foundPromoCode) {
-        // ✅ FIXED: If found in availablePromoCodes, it means user hasn't used it yet
+        // If found in availablePromoCodes, it means user hasn't used it yet
         if(total >= foundPromoCode.range){
           console.log("Promo code applied successfully");
           console.log(foundPromoCode);
@@ -101,7 +101,7 @@ useEffect(() => {
           setPromoCodeError(foundPromoCode.range_desc)
         }
     } else {
-        // ✅ FIXED: Either invalid code or already used
+        //  Either invalid code or already used
         setPromoCodeError('Invalid promo code or you have already used it before');
         setAppliedPromoCode(null);
         setDiscountValue(0);
@@ -126,7 +126,7 @@ useEffect(() => {
                 return;
             }
 
-            // ✅ FIXED: Parse the JSON string to get the user object
+            // Parse the JSON string to get the user object
             const user = JSON.parse(userString);
             const userId = user.id; // Now this will work correctly
             
@@ -159,7 +159,7 @@ useEffect(() => {
                         // Check if current user ID exists in the promo code's users list
                         const hasUserUsedCode = item.users_permissions_users && 
                             item.users_permissions_users.some(promoUser => {
-                                // 🔥 IMPORTANT: Convert both IDs to strings for comparison
+                                // Convert both IDs to strings for comparison
                                 const promoUserId = promoUser.id.toString();
                                 const currentUserId = userId.toString();
                                 
@@ -632,7 +632,7 @@ useEffect(() => {
             <button
               className="btn"
               onClick={() => {
-                // انسخ النص مباشرة وحط state لو حابب تحتفظ به
+                // انسخ النص مباشرة وحط state   تحتفظ به
                 navigator.clipboard.writeText(code)
                   .then(() => {
                     toast.success("Text Copied");

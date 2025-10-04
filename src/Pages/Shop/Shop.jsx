@@ -210,25 +210,6 @@ const Shop = () => {
   const startIndex = (currentPage - 1) * itemsPerPage;
   const currentBooks = filteredBooks.slice(startIndex, startIndex + itemsPerPage);
 
-  // Intersection Observer for scroll animations
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            const itemId = entry.target.getAttribute('data-item-id');
-            setAnimatedItems(prev => new Set([...prev, itemId]));
-          }
-        });
-      },
-      { threshold: 0.1 }
-    );
-
-    const items = document.querySelectorAll(`.${styles.productItem}`);
-    items.forEach(item => observer.observe(item));
-
-    return () => observer.disconnect();
-  }, [currentPage]);
 
   const handlePageChange = (page) => {
     setCurrentPage(page);
