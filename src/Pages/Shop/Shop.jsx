@@ -10,6 +10,7 @@ import { Icon } from '@iconify/react/dist/iconify.js';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useWishlist } from '../../Context/WishlistContext';
 import { useCart } from '../../Context/CartContext';
+import API_LINK from '../../API/API';
 
 const Shop = () => {
   const [books, setBooks] = useState([]);
@@ -57,7 +58,7 @@ const Shop = () => {
   useEffect(() => {
     const getBooks = () => {
       try {
-        let domain = `http://localhost:1337/`;
+        let domain = `${API_LINK}/`;
         let endPoint = `api/books`;
         let url = domain + endPoint;
         axios
@@ -88,7 +89,7 @@ const Shop = () => {
               if (bookData.image && bookData.image.data) {
                 bookData.image = {
                   id: bookData.image.data.id,
-                  ...bookData.image.data
+                  ...bookData.image.data.attributes  // ← ← ← خد الـ attributes
                 };
               }
               
@@ -110,7 +111,7 @@ const Shop = () => {
   useEffect(() => {
     const getCategories = () => {
       try {
-        let domainCat = `http://localhost:1337/`;
+        let domainCat = `${API_LINK}/`;
         let endPointCat = 'api/categories';
         let urlCat = domainCat + endPointCat;
         axios.get(urlCat, {
@@ -394,11 +395,11 @@ const Shop = () => {
                           )}
                             <Link to={`/singlebook/${book.documentId}`}>
                           <div className="mx-2">
-                            <img
-                              src={`http://localhost:1337${book?.image?.url}`}
-                              alt={book?.book_title || 'Book Cover'}
-                              className={`${styles.productImage} mb-1`}
-                            />
+                          <img
+                            src={book?.image?.url || '/default-book.jpg'}
+                            alt={book?.book_title || 'Book Cover'}
+                            className={`${styles.productImage} mb-1`}
+                          />
                           </div>
                           </Link>
                         </div>

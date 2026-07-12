@@ -5,6 +5,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import styles from './Login.module.css';
 import toast from 'react-hot-toast';
 import { useCart } from '../../Context/CartContext';
+import API_LINK from '../../API/API';
 
 const Login = () => {
   const [apiError, setApiError] = useState('');
@@ -21,7 +22,7 @@ const Login = () => {
   const handleSubmit = async (values, { setSubmitting }) => {
     setApiError('');
     try {
-      const response = await fetch('http://localhost:1337/api/auth/local', {
+      const response = await fetch(`${API_LINK}/api/auth/local`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

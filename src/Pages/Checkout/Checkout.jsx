@@ -139,7 +139,7 @@ useEffect(() => {
 
             const token = localStorage.getItem('token');
             
-            const res = await axios.get(`http://localhost:1337/api/promo-codes`, {
+            const res = await axios.get(`${API_LINK}/api/promo-codes`, {
                 headers: {
                     Authorization: token ? `Bearer ${token}` : undefined,
                 },
@@ -480,7 +480,7 @@ useEffect(() => {
                     <div className="item-image">
                       <img 
                       src= {item.image?.url
-                      ? `http://localhost:1337${item.image.url}`
+                      ? item.image?.url
                       : '/images/placeholder.jpg'}
                       alt={item.book_title} />
                       <span className="sale-badge">S</span>

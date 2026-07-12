@@ -122,7 +122,7 @@ export default function SearchBar() {
                                             <div className="d-flex align-items-center">
 
                                                 <img 
-                                                    src={`http://localhost:1337${book?.image?.url}`} 
+                                                    src={`${API_LINK}${book?.image?.url}`} 
                                                     alt={book.book_title}
                                                     className="me-3"
                                                     style={{ width: '40px', height: '60px', objectFit: 'cover', borderRadius: '4px' }}

@@ -73,16 +73,15 @@ function CategoryBooks() {
             </div>
           ) : (
             categoryBooks.map((book) => {
-              const imgUrl = book.image?.url || '';
               return (
                 <div key={book.id} className="col-lg-6 mb-4">
                   <div className="cat-book-card h-100">
                     <div className="book-image">
                       <Link to={`/singlebook/${book.documentId}`}>
-                      <img
-                        src={`${API_LINK}${imgUrl}`}
-                        alt={book.book_title}
-                        className="book-image"
+                      <img 
+                        src={book.image?.url}
+                        alt={book.book_title} 
+                        className='book-image' 
                       />
                       </Link>
                     </div>

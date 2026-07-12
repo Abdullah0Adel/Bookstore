@@ -1,10 +1,10 @@
-import React, { useEffect, useState } from 'react';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import styles from './Cart.module.css';
 import { useCart } from '../../Context/CartContext';
 import toast from 'react-hot-toast';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { Icon } from '@iconify/react/dist/iconify.js';
+import API_LINK from '../../API/API';
 
 const Cart = () => {
 
@@ -149,10 +149,7 @@ const chekCart = () => {
     <div className="col-lg-4 col-md-4 col-12">
       <div className="d-flex align-items-center flex-column flex-md-row flex-lg-row">
         <img    
-          src= {item.image?.url
-                              ? `http://localhost:1337${item.image.url}`
-                              : '/images/placeholder.jpg'}
- 
+          src={item.image?.url}
           alt={item.book_title} 
           className={`${styles.bookImage} me-3`} 
         />

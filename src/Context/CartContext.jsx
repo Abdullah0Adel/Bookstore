@@ -163,7 +163,7 @@ const addToCart = async (newItem) => {
         });
       }
 
-      await axios.put(`http://localhost:1337/api/carts/${cartId}`, {
+      await axios.put(`${API_LINK}/api/carts/${cartId}`, {
         data: { items: currentItems }
       }, { headers });
 
@@ -183,7 +183,7 @@ const addToCart = async (newItem) => {
         }
       };
 
-      await axios.post(`http://localhost:1337/api/carts`, payload, { headers });
+      await axios.post(`${API_LINK}/api/carts`, payload, { headers });
       await loadCart();
       toast.success(`Added ${newItem.book_title} to a new cart.`);
     }
@@ -207,7 +207,7 @@ const updateCartItem = async (itemId, updates) => {
   );
 
   await axios.put(
-    `http://localhost:1337/api/carts/${cart.documentId}`,
+    `${API_LINK}/api/carts/${cart.documentId}`,
     {
       data: { items: updatedItems }
     },
@@ -242,7 +242,7 @@ const removeFromCart = async (itemId) => {
 
     // Update the cart in Strapi with the new items array
     await axios.put(
-      `http://localhost:1337/api/carts/${cart.documentId}`,
+      `${API_LINK}/api/carts/${cart.documentId}`,
       {
         data: { items: updatedItems }
       },

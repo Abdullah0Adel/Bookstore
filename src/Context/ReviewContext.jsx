@@ -26,29 +26,31 @@ export const ReviewProvider = ({ children }) => {
 
     try {
       setLoading(true);
-      setError(""); // Clear previous errors
-      
+      setError("");
+
       const res = await axios.get(`${API_LINK}/api/reviews`, {
         params: {
-          filters: { book: bookId },
-          populate: ["users_permissions_user"], // populate user info
+          filters: {
+            book: {
+              documentId: { $eq: bookId },
+            },
+          },
+          populate: ["users_permissions_user"],
         },
       });
-      
+
       setReviews(res.data.data || []);
-      console.log("Fetched reviews:", res.data.data);
       return res.data.data || [];
     } catch (err) {
       const errorMessage = err.response?.data?.error?.message || "Failed to load reviews";
       setError(errorMessage);
       console.error("Error fetching reviews:", err);
-      setReviews([]); // Set empty array on error
+      setReviews([]);
     } finally {
       setLoading(false);
     }
   };
 
-  
   // 2. Add a new review
   const addReview = async (bookId, userId, rating, comment, token) => {
     if (!bookId || !userId || !rating || !comment || !token) {
@@ -58,8 +60,12 @@ export const ReviewProvider = ({ children }) => {
     }
 
     try {
-      setError(""); // Clear previous errors
-      
+      setError("");
+
+      // Debug: اتأكد إن الهيدر بيتبعت صح
+      console.log('📤 Sending review with token:', token.substring(0, 20) + '...');
+      console.log('📤 Payload:', { book: bookId, users_permissions_user: userId, customer_rating: rating, comment });
+
       const res = await axios.post(
         `${API_LINK}/api/reviews`,
         {
@@ -74,16 +80,16 @@ export const ReviewProvider = ({ children }) => {
           headers: { Authorization: `Bearer ${token}` },
         }
       );
-      
+
       const newReview = res.data.data;
       setReviews((prev) => [...prev, newReview]);
-      console.log("Review added successfully:", newReview);
       return newReview;
     } catch (err) {
+      // Debug: اطبع الرد الكامل من Strapi
+      console.error('❌ Full Strapi error response:', err.response?.data);
       const errorMessage = err.response?.data?.error?.message || "Error adding review";
       setError(errorMessage);
-      console.error("Error adding review:", err);
-      throw err; // Re-throw to allow caller to handle
+      throw err;
     }
   };
 
@@ -96,33 +102,25 @@ export const ReviewProvider = ({ children }) => {
     }
 
     try {
-      setError(""); // Clear previous errors
-      
+      setError("");
       await axios.delete(`${API_LINK}/api/reviews/${reviewId}`, {
         headers: { Authorization: `Bearer ${token}` },
       });
-      
       setReviews((prev) => prev.filter((rev) => rev.id !== reviewId));
-      console.log("Review deleted successfully");
     } catch (err) {
       const errorMessage = err.response?.data?.error?.message || "Error deleting review";
       setError(errorMessage);
       console.error("Error deleting review:", err);
-      throw err; // Re-throw to allow caller to handle
+      throw err;
     }
   };
 
-  // 4. Clear error state
-  const clearError = () => {
-    setError("");
-  };
+  const clearError = () => setError("");
 
-  // 5. Get reviews by rating
   const getReviewsByRating = (rating) => {
-    return reviews.filter(review => review.customer_rating === rating);
+    return reviews.filter((review) => review.customer_rating === rating);
   };
 
-  // 6. Calculate average rating
   const getAverageRating = () => {
     if (reviews.length === 0) return 0;
     const total = reviews.reduce((sum, review) => sum + review.customer_rating, 0);

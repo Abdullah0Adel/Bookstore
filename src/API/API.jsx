@@ -1,2 +1,2 @@
-const API_LINK = `http://localhost:1337`
+const API_LINK = 'https://bookstore-backend-strapi.onrender.com'
 export default API_LINK;

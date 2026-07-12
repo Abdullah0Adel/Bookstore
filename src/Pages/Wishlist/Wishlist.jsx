@@ -110,7 +110,7 @@ const handleRemoveFromWishlist = async (productId) => {
                     <Link to={`/singlebook/${item.documentId}`} className="text-decoration-none">
                       <div className="rounded-3 position-relative overflow-hidden">
                         <img
-                          src={`${API_LINK}${item.image?.url}`}
+                          src={item.image?.url}
                           className="card-img-top img-hover-effect"
                           alt={item.name}
                           onError={(e) => {

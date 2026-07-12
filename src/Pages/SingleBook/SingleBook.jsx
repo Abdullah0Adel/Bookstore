@@ -7,7 +7,7 @@ import toast from 'react-hot-toast';
 import API_LINK from '../../API/API';
 import { useWishlist } from '../../Context/WishlistContext';
 import { Icon } from '@iconify/react/dist/iconify.js';
-import { m } from 'framer-motion';
+// import { m } from 'framer-motion';
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Navigation } from "swiper/modules";
 import "swiper/css";
@@ -19,6 +19,7 @@ const StarRating = ({ rating, reviews, showText = true }) => {
   const fullStars = Math.floor(rating);
   const hasHalfStar = rating % 1 !== 0;
   const emptyStars = 5 - fullStars - (hasHalfStar ? 1 : 0);
+  
 
   return (
     <div className="d-flex align-items-center gap-1">
@@ -69,18 +70,35 @@ const InteractiveStarRating = ({ rating, onRatingChange }) => {
 };
 
 // Review Form Component
+// Review Form Component
 const ReviewForm = ({ bookId, onReviewAdded }) => {
   const [rating, setRating] = useState(0);
   const [comment, setComment] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const { addReview } = useReviews();
 
-  // Get user data from localStorage (assuming you store user info there)
   const getUserData = () => {
     try {
-      const userData = localStorage.getItem('user');
-      const token = localStorage.getItem('token') || localStorage.getItem('authToken');
-      return userData ? { user: JSON.parse(userData), token } : { user: null, token: null };
+      // دور على التوكن في كل الأسماء المحتملة
+      const token =
+        localStorage.getItem('token') ||
+        localStorage.getItem('authToken') ||
+        localStorage.getItem('jwt') ||
+        localStorage.getItem('accessToken');
+
+      // دور على بيانات اليوزر في كل الأسماء المحتملة
+      const userDataRaw =
+        localStorage.getItem('user') ||
+        localStorage.getItem('userData') ||
+        localStorage.getItem('currentUser');
+
+      const user = userDataRaw ? JSON.parse(userDataRaw) : null;
+
+      // Debug logs - شيلهم بعد ما تتأكد المشكلة اتحلت
+      console.log('🔍 Token found:', token ? `${token.substring(0, 20)}...` : 'NULL');
+      console.log('🔍 User found:', user);
+
+      return { user, token };
     } catch (error) {
       console.error('Error getting user data:', error);
       return { user: null, token: null };
@@ -89,7 +107,7 @@ const ReviewForm = ({ bookId, onReviewAdded }) => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    
+
     if (rating === 0) {
       toast.error('Please select a rating');
       return;
@@ -101,7 +119,7 @@ const ReviewForm = ({ bookId, onReviewAdded }) => {
     }
 
     const { user, token } = getUserData();
-    
+
     if (!user || !token) {
       toast.error('Please login to add a review');
       return;
@@ -115,7 +133,10 @@ const ReviewForm = ({ bookId, onReviewAdded }) => {
       setComment('');
       if (onReviewAdded) onReviewAdded();
     } catch (error) {
-      toast.error('Failed to add review. Please try again.');
+      // هنا هتشوف رسالة الخطأ الحقيقية من Strapi
+      const strapiMessage = error.response?.data?.error?.message;
+      console.error('Full error response:', error.response?.data);
+      toast.error(strapiMessage || 'Failed to add review. Please try again.');
     } finally {
       setSubmitting(false);
     }
@@ -141,9 +162,9 @@ const ReviewForm = ({ bookId, onReviewAdded }) => {
           <div className="mb-3">
             <label className="form-label fw-bold">Your Rating</label>
             <div className="d-flex align-items-center gap-2">
-              <InteractiveStarRating 
-                rating={rating} 
-                onRatingChange={setRating} 
+              <InteractiveStarRating
+                rating={rating}
+                onRatingChange={setRating}
               />
               <span className="text-muted">
                 {rating > 0 ? `${rating}/5` : 'Click to rate'}
@@ -187,12 +208,10 @@ const ReviewForm = ({ bookId, onReviewAdded }) => {
     </div>
   );
 };
-
 // Swiper component for book images
 const BookImageSwiper = ({ images, title }) => {
   const [currentSlide, setCurrentSlide] = useState(0);
   
-  // If images is a single object instead of an array, convert it to an array
   const imageArray = Array.isArray(images) ? images : images ? [images] : [];
 
   const nextSlide = () => {
@@ -297,7 +316,6 @@ const RecommendedBooks = ({ categoryId, docId }) => {
           },
         });
         if (res.data.data) {
-          // Exclude the current book from recommendations
           const filteredBooks = res.data.data.filter(book => book.documentId !== docId);
           setBooks(filteredBooks);
         }       
@@ -347,7 +365,7 @@ const RecommendedBooks = ({ categoryId, docId }) => {
 
               <Link to={`/singlebook/${book.documentId}`}  className="w-100 m-4" style={{ aspectRatio: "3/4", overflow: "hidden" }}>
               <img
-                src={`${API_LINK}${book.image?.url}`}
+                src={book.image?.url}  // ← ← ← بدون API_LINK
                 alt={book.book_title}
                 className="h-100 w-100 object-cover rounded"
               />
@@ -411,7 +429,7 @@ const SingleBooks = () => {
     const fetchBook = async () => {
       try {
         setLoading(true);
-        const domain = 'http://localhost:1337/';
+        const domain = `${API_LINK}/`;
         const endPoint = `api/books/${id}`;
         const url = domain + endPoint;
         
@@ -430,7 +448,6 @@ const SingleBooks = () => {
         console.log(response.data.data);
         setReviewData(response.data.data.reviews);
 
-        // Also fetch some recommended books
         try {
           const recommendedResponse = await axios.get(domain + 'api/books', {
             params: {
@@ -498,7 +515,6 @@ const SingleBooks = () => {
     return original - (original * (discount / 100));
   };
 
-  //add to cart function
   const handleAddToCart = () => {
     const cartItems = {
       ...singleBook,
@@ -523,9 +539,7 @@ const SingleBooks = () => {
     }
   }
 
-  // Handle when a new review is added
   const handleReviewAdded = () => {
-    // Refresh reviews from the context
     fetchReviews(id);
   };
 
@@ -559,18 +573,17 @@ const SingleBooks = () => {
     );
   }
 
-  // Extract book data
+  // ← ← ← التعديل المهم هنا
   const bookData = singleBook;
-  const bookImage = bookData.image?.url || bookData.image;
-  const imageUrl = bookImage?.url || bookImage?.url;
+  const bookImage = bookData.image?.data?.attributes || bookData.image;
+  const imageUrl = bookImage?.url;
+
   const bookOriginalPrice = bookData.book_price;
   const discountedPrice = bookData.hasDiscount 
     ? calculateDiscountedPrice(bookOriginalPrice, bookData.discount_value)
     : bookOriginalPrice;
 
-  // Use reviews from context if available, otherwise fallback to reviewData
   const displayReviews = reviews.length > 0 ? reviews : reviewData;
-
 
   return (
     <div className=" px-4 py-5" >
@@ -579,7 +592,7 @@ const SingleBooks = () => {
           {/* Book Images Section */}
           <div className="col-lg-4 col-12 p-4 h-100">
             <BookImageSwiper 
-              images={`${API_LINK}${bookImage}`} 
+              images={bookImage}  // ← ← ← بدون API_LINK
               title={bookData.book_title} 
               className="singleboo-img"
             />
@@ -773,10 +786,8 @@ const SingleBooks = () => {
 
             {activeTab === 'reviews' && (
               <div className="animate-on-scroll">
-                {/* Review Form */}
                 <ReviewForm bookId={singleBook.id} onReviewAdded={handleReviewAdded} />
                 
-                {/* Reviews List */}
                 <div className="row">
                   {displayReviews.length > 0 ? (
                     displayReviews.map((review, index) => (
@@ -804,7 +815,6 @@ const SingleBooks = () => {
           </div>
         </div>
       </div>
-  
     </div>
   );
 };

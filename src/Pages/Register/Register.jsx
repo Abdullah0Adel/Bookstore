@@ -4,6 +4,7 @@ import * as Yup from 'yup';
 import { Link, useNavigate } from 'react-router-dom';
 import styles from './Register.module.css';
 import toast from 'react-hot-toast';
+import API_LINK from '../../API/API';
 
 const Register = () => {
   const [apiError, setApiError] = useState('');
@@ -39,7 +40,7 @@ const Register = () => {
   const handleSubmit = async (values, { setSubmitting }) => {
     setApiError('');
     try {
-      const response = await fetch('http://localhost:1337/api/auth/local/register', {
+      const response = await fetch(`${API_LINK}/api/auth/local/register`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

@@ -36,7 +36,7 @@ useEffect(() => {
   const fetchBooks = async () => {
     try {
       setLoading(true);
-      const response = await axios.get('http://localhost:1337/api/books', {
+      const response = await axios.get(`${API_LINK}/api/books`, {
         params: {
           populate: '*',
         },
@@ -282,12 +282,12 @@ const handleToggleWishlist = async (bookId) => {
                           <div className="book-cover w-75 h-75">
                             {/* Assuming the API returns image data, adjust the path as needed */}
                             <Link className='d-flex justify-content-center' to={`/singlebook/${book.documentId}`}>
-                            <img 
-                              src={`${API_LINK}${book.image?.url}`}
-                              alt={book.book_title} 
-                              className='img-fluid w-75 m-auto' 
-                              style={{backgroundPosition: 'center', backgroundSize:'cover'}} 
-                            />
+                              <img 
+                                src={book.image?.url}
+                                alt={book.book_title} 
+                                className='img-fluid w-75 m-auto' 
+                                style={{backgroundPosition: 'center', backgroundSize:'cover'}} 
+                              />
                             </Link>
                           </div>
                         </div>
